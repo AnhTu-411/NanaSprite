@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+.next/
+dist/
+out/
+build/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local-only data crawler & scraping utilities (never push to GitHub)
+tools/crawler/
+packages/crawler/
+**/crawler/
+**/*crawl*
+
+# Secrets & environment variables
+.env
+.env.local
+.env.*.local
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Testing, QA & design audit artifacts
+coverage/
+playwright-report/
+test-results/
+.taste-skill/
+shots/
+
+# OS, OneDrive & IDE junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

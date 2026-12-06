@@ -1,0 +1,52 @@
+import { z } from "zod";
+import {
+  AdminLogSchema,
+  ArtistProfileSchema,
+  AssetSchema,
+  AssetVersionSchema,
+  CategorySchema,
+  CommissionSchema,
+  InvoiceSchema,
+  LibraryAssetSchema,
+  OrderSchema,
+  ReportSchema,
+  ReviewSchema,
+  SystemConfigSchema,
+  TagSchema,
+  TransactionSchema,
+  UserSchema,
+  VoucherSchema,
+  WishlistItemSchema,
+  WithdrawalRequestSchema,
+} from "./entities.js";
+
+export const SeedDatasetSchema = z.object({
+  generatedAt: z.string(),
+  sources: z.array(
+    z.object({
+      name: z.string(),
+      url: z.string(),
+      license: z.string(),
+      itemCount: z.number().int().nonnegative(),
+    }),
+  ),
+  users: z.array(UserSchema),
+  artistProfiles: z.array(ArtistProfileSchema),
+  categories: z.array(CategorySchema),
+  tags: z.array(TagSchema),
+  assets: z.array(AssetSchema),
+  assetVersions: z.array(AssetVersionSchema),
+  vouchers: z.array(VoucherSchema),
+  orders: z.array(OrderSchema),
+  libraryAssets: z.array(LibraryAssetSchema),
+  wishlistItems: z.array(WishlistItemSchema),
+  invoices: z.array(InvoiceSchema),
+  commissions: z.array(CommissionSchema),
+  transactions: z.array(TransactionSchema),
+  withdrawalRequests: z.array(WithdrawalRequestSchema),
+  reviews: z.array(ReviewSchema),
+  reports: z.array(ReportSchema),
+  adminLogs: z.array(AdminLogSchema),
+  systemConfigs: z.array(SystemConfigSchema),
+});
+export type SeedDataset = z.infer<typeof SeedDatasetSchema>;

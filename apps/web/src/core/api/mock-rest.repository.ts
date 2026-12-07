@@ -356,6 +356,18 @@ export class MockRestRepository implements MarketplaceRepository {
     if (buyerId === dto.artistId) {
       throw new Error("BR12-1: Cannot commission yourself.");
     }
+    const artistProfile = this.state.artistProfiles.find(
+      (p) => p.artistId === dto.artistId,
+    );
+    if (
+      !artistProfile ||
+      artistProfile.verificationStatus !== "Approved" ||
+      !artistProfile.isAcceptingCommissions
+    ) {
+      throw new Error(
+        "BR12-1: Artist hiện không mở nhận đơn Commission hoặc chưa được xác minh.",
+      );
+    }
     const now = new Date().toISOString();
     const commissionId = `com_${Date.now().toString(36)}`;
     const commission: Commission = {
@@ -455,6 +467,28 @@ export class MockRestRepository implements MarketplaceRepository {
         discountAmount: 0,
         reason: `Đơn hàng tối thiểu $${voucher.minOrderValue.toFixed(2)} để áp dụng mã này.`,
       };
+    }
+    if (
+      voucher.scopeType === "Category" &&
+      voucher.scopeTargets.length > 0
+    ) {
+      const allowed = new Set(voucher.scopeTargets);
+      for (const cat of this.state.categories) {
+        if (cat.parentId && allowed.has(cat.parentId)) {
+          allowed.add(cat.categoryId);
+        }
+      }
+      const hasMatchingCat = dto.categoryIds.some((cid) => allowed.has(cid));
+      if (!hasMatchingCat) {
+        const names = this.state.categories
+          .filter((c) => voucher.scopeTargets.includes(c.categoryId))
+          .map((c) => c.name);
+        return {
+          valid: false,
+          discountAmount: 0,
+          reason: `Mã chỉ áp dụng cho danh mục: ${names.join(", ")}.`,
+        };
+      }
     }
     if (
       voucher.scopeType === "PaymentMethod" &&

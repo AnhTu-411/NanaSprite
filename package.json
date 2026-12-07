@@ -11,9 +11,12 @@
     "dev:all": "turbo run dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "lint": "turbo run lint"
+    "lint": "turbo run lint",
+    "test:unit": "tsx apps/web/tests/phase0-1.verify.ts",
+    "test:e2e": "tsx apps/web/tests/phase2-browser.verify.ts"
   },
   "devDependencies": {
+    "tsx": "^4.23.15",
     "turbo": "^2.4.4",
     "typescript": "^5.8.2"
   }

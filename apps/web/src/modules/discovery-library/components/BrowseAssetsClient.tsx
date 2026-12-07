@@ -27,12 +27,12 @@ const ENGINES: EngineCompatibility[] = [
 ];
 
 const SORT_OPTIONS: Array<{ value: AssetSort; label: string }> = [
-  { value: "popular", label: "Phổ biến nhất" },
-  { value: "newest", label: "Mới phát hành" },
-  { value: "rating", label: "Đánh giá cao nhất" },
-  { value: "price_asc", label: "Giá: Thấp → Cao" },
-  { value: "price_desc", label: "Giá: Cao → Thấp" },
-  { value: "discount", label: "Giảm giá nhiều nhất" },
+  { value: "popular", label: "Most Popular" },
+  { value: "newest", label: "Newest Releases" },
+  { value: "rating", label: "Highest Rated" },
+  { value: "price_asc", label: "Price: Low to High" },
+  { value: "price_desc", label: "Price: High to Low" },
+  { value: "discount", label: "Biggest Discounts" },
 ];
 
 const PAGE_SIZE = 18;
@@ -169,33 +169,33 @@ export function BrowseAssetsClient() {
   );
 
   const activeChips: Array<{ label: string; clear: () => void }> = [];
-  if (q) activeChips.push({ label: `Từ khóa: "${q}"`, clear: () => updateParams({ q: null }) });
+  if (q) activeChips.push({ label: `Query: "${q}"`, clear: () => updateParams({ q: null }) });
   if (category) {
     const catName =
       snap.categories.find((c) => c.slug === category)?.name ?? category;
     activeChips.push({
-      label: `Danh mục: ${catName}`,
+      label: `Category: ${catName}`,
       clear: () => updateParams({ category: null }),
     });
   }
   if (engine) activeChips.push({ label: engine, clear: () => updateParams({ engine: null }) });
-  if (freeOnly) activeChips.push({ label: "Miễn phí", clear: () => updateParams({ free: null }) });
-  if (onSaleOnly) activeChips.push({ label: "Đang giảm giá", clear: () => updateParams({ onSale: null }) });
+  if (freeOnly) activeChips.push({ label: "Free Only", clear: () => updateParams({ free: null }) });
+  if (onSaleOnly) activeChips.push({ label: "On Sale", clear: () => updateParams({ onSale: null }) });
   if (previewFilter === "3d")
-    activeChips.push({ label: "Có xem trước 3D .GLB", clear: () => updateParams({ preview: null }) });
+    activeChips.push({ label: "3D .GLB Preview", clear: () => updateParams({ preview: null }) });
   if (previewFilter === "audio")
-    activeChips.push({ label: "Có nghe thử Audio", clear: () => updateParams({ preview: null }) });
+    activeChips.push({ label: "Audio Preview", clear: () => updateParams({ preview: null }) });
   if (minRating > 0)
-    activeChips.push({ label: `Từ ${minRating}★`, clear: () => updateParams({ minRating: null }) });
+    activeChips.push({ label: `${minRating}+ Stars`, clear: () => updateParams({ minRating: null }) });
   if (maxPrice > 0)
-    activeChips.push({ label: `Tối đa $${maxPrice}`, clear: () => updateParams({ priceMax: null }) });
+    activeChips.push({ label: `Under $${maxPrice}`, clear: () => updateParams({ priceMax: null }) });
 
   const filterSidebar = (
     <div className="space-y-6">
       {/* Categories */}
       <div>
         <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-          Danh mục
+          Categories
         </h3>
         <ul className="mt-2.5 space-y-1">
           <li>
@@ -204,11 +204,11 @@ export function BrowseAssetsClient() {
               onClick={() => updateParams({ category: null })}
               className={`flex w-full items-center justify-between rounded-[var(--radius-xs)] px-2.5 py-1.5 text-sm transition-colors ${
                 !category
-                  ? "bg-[var(--accent-tint)] font-semibold text-[var(--accent)]"
+                  ? "bg-[var(--accent-tint)] font-semibold text-[var(--accent-text)]"
                   : "text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]"
               }`}
             >
-              <span>Tất cả danh mục</span>
+              <span>All Categories</span>
               <span className="font-mono-num text-xs">{approvedAssets.length}</span>
             </button>
           </li>
@@ -226,7 +226,7 @@ export function BrowseAssetsClient() {
                   }
                   className={`flex w-full items-center justify-between rounded-[var(--radius-xs)] px-2.5 py-1.5 text-sm transition-colors ${
                     active
-                      ? "bg-[var(--accent-tint)] font-semibold text-[var(--accent)]"
+                      ? "bg-[var(--accent-tint)] font-semibold text-[var(--accent-text)]"
                       : "text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]"
                   }`}
                 >
@@ -242,7 +242,7 @@ export function BrowseAssetsClient() {
       {/* Pricing */}
       <div className="border-t border-[var(--border-subtle)] pt-5">
         <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-          Mức giá &amp; Ưu đãi
+          Price &amp; Deals
         </h3>
         <div className="mt-2.5 space-y-2 text-sm">
           <label className="flex cursor-pointer items-center gap-2 text-[var(--ink-secondary)]">
@@ -254,7 +254,7 @@ export function BrowseAssetsClient() {
               }
               className="h-4 w-4 rounded accent-[var(--accent)]"
             />
-            Chỉ tài nguyên miễn phí ($0)
+            Free assets only ($0)
           </label>
           <label className="flex cursor-pointer items-center gap-2 text-[var(--ink-secondary)]">
             <input
@@ -265,14 +265,14 @@ export function BrowseAssetsClient() {
               }
               className="h-4 w-4 rounded accent-[var(--accent)]"
             />
-            Đang giảm giá
+            On sale
           </label>
           <div className="pt-1">
             <label
               htmlFor="max-price-select"
               className="block text-xs text-[var(--ink-muted)]"
             >
-              Ngân sách tối đa
+              Max budget
             </label>
             <select
               id="max-price-select"
@@ -280,10 +280,10 @@ export function BrowseAssetsClient() {
               onChange={(e) => updateParams({ priceMax: e.target.value || null })}
               className="mt-1 h-9 w-full rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 text-sm text-[var(--ink-primary)]"
             >
-              <option value="">Không giới hạn</option>
-              <option value="10">Dưới $10</option>
-              <option value="20">Dưới $20</option>
-              <option value="30">Dưới $30</option>
+              <option value="">Any price</option>
+              <option value="10">Under $10</option>
+              <option value="20">Under $20</option>
+              <option value="30">Under $30</option>
             </select>
           </div>
         </div>
@@ -292,7 +292,7 @@ export function BrowseAssetsClient() {
       {/* Interactive Previews */}
       <div className="border-t border-[var(--border-subtle)] pt-5">
         <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-          Trình xem tương tác
+          Interactive Previews
         </h3>
         <div className="mt-2.5 flex flex-col gap-1.5">
           <button
@@ -302,12 +302,12 @@ export function BrowseAssetsClient() {
             }
             className={`flex items-center gap-2 rounded-[var(--radius-xs)] border px-2.5 py-2 text-xs font-medium transition-colors ${
               previewFilter === "3d"
-                ? "border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent)]"
+                ? "border-[var(--border-focus)] bg-[var(--accent-tint)] text-[var(--accent-text)]"
                 : "border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]"
             }`}
           >
             <Box className="h-3.5 w-3.5" />
-            Có xem trước 3D (.GLB)
+            Has 3D Preview (.GLB)
           </button>
           <button
             type="button"
@@ -318,12 +318,12 @@ export function BrowseAssetsClient() {
             }
             className={`flex items-center gap-2 rounded-[var(--radius-xs)] border px-2.5 py-2 text-xs font-medium transition-colors ${
               previewFilter === "audio"
-                ? "border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent)]"
+                ? "border-[var(--border-focus)] bg-[var(--accent-tint)] text-[var(--accent-text)]"
                 : "border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]"
             }`}
           >
             <Volume2 className="h-3.5 w-3.5" />
-            Có nghe thử Audio
+            Has Audio Preview
           </button>
         </div>
       </div>
@@ -331,7 +331,7 @@ export function BrowseAssetsClient() {
       {/* Engine Compatibility */}
       <div className="border-t border-[var(--border-subtle)] pt-5">
         <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-          Tương thích Engine
+          Engine Compatibility
         </h3>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {ENGINES.map((eng) => {
@@ -343,7 +343,7 @@ export function BrowseAssetsClient() {
                 onClick={() => updateParams({ engine: active ? null : eng })}
                 className={`rounded-[var(--radius-xs)] border px-2 py-1 text-xs font-medium transition-colors ${
                   active
-                    ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                    ? "border-[var(--accent)] bg-[var(--accent)] font-semibold text-[var(--ink-on-accent)]"
                     : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]"
                 }`}
               >
@@ -357,7 +357,7 @@ export function BrowseAssetsClient() {
       {/* Rating */}
       <div className="border-t border-[var(--border-subtle)] pt-5">
         <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
-          Đánh giá tối thiểu
+          Minimum Rating
         </h3>
         <div className="mt-2.5 space-y-1">
           {[4.5, 4.0].map((r) => {
@@ -371,12 +371,12 @@ export function BrowseAssetsClient() {
                 }
                 className={`flex w-full items-center gap-1.5 rounded-[var(--radius-xs)] px-2.5 py-1.5 text-sm ${
                   active
-                    ? "bg-[var(--accent-tint)] font-semibold text-[var(--accent)]"
+                    ? "bg-[var(--accent-tint)] font-semibold text-[var(--accent-text)]"
                     : "text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]"
                 }`}
               >
                 <Star className="h-3.5 w-3.5 fill-[var(--star)] text-[var(--star)]" />
-                <span>Từ {r.toFixed(1)} sao trở lên</span>
+                <span>{r.toFixed(1)} stars &amp; up</span>
               </button>
             );
           })}
@@ -390,15 +390,15 @@ export function BrowseAssetsClient() {
       {/* Header Row */}
       <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-end">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight sm:text-3xl">
-            Khám phá Game Assets
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Browse Game Assets
           </h1>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Hiển thị{" "}
+            Showing{" "}
             <strong className="font-mono-num text-[var(--ink-primary)]">
               {filtered.length}
             </strong>{" "}
-            tài nguyên đã qua kiểm duyệt
+            verified assets
           </p>
         </div>
 
@@ -406,20 +406,20 @@ export function BrowseAssetsClient() {
           <button
             type="button"
             onClick={() => setMobileFiltersOpen(true)}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm font-medium lg:hidden"
+            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-sm font-medium lg:hidden"
           >
             <SlidersHorizontal className="h-4 w-4" />
-            Bộ lọc
+            Filters
           </button>
 
           <label htmlFor="sort-select" className="sr-only">
-            Sắp xếp theo
+            Sort assets by
           </label>
           <select
             id="sort-select"
             value={sort}
             onChange={(e) => updateParams({ sort: e.target.value })}
-            className="h-10 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm font-medium text-[var(--ink-primary)]"
+            className="h-10 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-sm font-medium text-[var(--ink-primary)]"
           >
             {SORT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -447,9 +447,9 @@ export function BrowseAssetsClient() {
           <button
             type="button"
             onClick={clearAllFilters}
-            className="text-xs font-semibold text-[var(--accent)] hover:underline"
+            className="text-xs font-semibold text-[var(--accent-text)] hover:underline"
           >
-            Xóa tất cả bộ lọc
+            Clear all filters
           </button>
         </div>
       )}
@@ -466,17 +466,17 @@ export function BrowseAssetsClient() {
           {pageItems.length === 0 ? (
             <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-6 py-16 text-center">
               <p className="text-base font-semibold text-[var(--ink-primary)]">
-                Không tìm thấy tài nguyên khớp với bộ lọc
+                No assets match your current filters
               </p>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                Thử nới lỏng tiêu chí giá, định dạng Engine hoặc xóa từ khóa tìm kiếm.
+                Try broadening your price ceiling, engine filter, or search query.
               </p>
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="mt-4 inline-flex h-10 items-center rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+                className="ns-btn-primary mt-4 inline-flex h-10 items-center rounded-[var(--radius-sm)] px-4 text-sm font-semibold"
               >
-                Đặt lại bộ lọc
+                Reset Filters
               </button>
             </div>
           ) : (
@@ -490,11 +490,11 @@ export function BrowseAssetsClient() {
               {/* Pagination */}
               {totalPages > 1 && (
                 <nav
-                  aria-label="Phân trang"
+                  aria-label="Pagination"
                   className="mt-8 flex items-center justify-between border-t border-[var(--border-subtle)] pt-5"
                 >
                   <p className="font-mono-num text-xs text-[var(--ink-muted)]">
-                    Trang {safePage} / {totalPages}
+                    Page {safePage} of {totalPages}
                   </p>
                   <div className="flex items-center gap-1.5">
                     <button
@@ -506,7 +506,7 @@ export function BrowseAssetsClient() {
                       className="inline-flex h-9 items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-3 text-xs font-medium disabled:opacity-40 hover:bg-[var(--bg-subtle)]"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
-                      Trước
+                      Prev
                     </button>
                     {Array.from({ length: totalPages }, (_, i) => i + 1).map(
                       (p) => (
@@ -516,7 +516,7 @@ export function BrowseAssetsClient() {
                           onClick={() => updateParams({ page: String(p) })}
                           className={`font-mono-num inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] text-xs font-semibold ${
                             p === safePage
-                              ? "bg-[var(--accent)] text-white"
+                              ? "bg-[var(--accent)] text-[var(--ink-on-accent)]"
                               : "border border-[var(--border-subtle)] text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]"
                           }`}
                         >
@@ -532,7 +532,7 @@ export function BrowseAssetsClient() {
                       }
                       className="inline-flex h-9 items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-3 text-xs font-medium disabled:opacity-40 hover:bg-[var(--bg-subtle)]"
                     >
-                      Sau
+                      Next
                       <ChevronRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
@@ -546,18 +546,18 @@ export function BrowseAssetsClient() {
       {/* Mobile Filter Drawer */}
       {mobileFiltersOpen && (
         <div
-          className="fixed inset-0 z-50 flex bg-black/50 lg:hidden"
+          className="fixed inset-0 z-50 flex bg-[#242039]/55 lg:hidden"
           role="dialog"
           aria-modal="true"
-          aria-label="Bộ lọc tài nguyên"
+          aria-label="Asset filters"
         >
           <aside className="h-full w-80 max-w-[85vw] overflow-y-auto bg-[var(--bg-canvas)] p-5">
             <div className="mb-4 flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-              <h2 className="text-base font-bold">Bộ lọc tìm kiếm</h2>
+              <h2 className="text-base font-bold">Filter Assets</h2>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                aria-label="Đóng bộ lọc"
+                aria-label="Close filters"
                 className="inline-flex h-8 w-8 items-center justify-center rounded hover:bg-[var(--bg-subtle)]"
               >
                 <X className="h-4 w-4" />

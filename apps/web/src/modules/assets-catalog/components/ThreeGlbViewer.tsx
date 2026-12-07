@@ -71,13 +71,13 @@ export function ThreeGlbViewer({
 
     const scene = new THREE.Scene();
 
-    // Subtle ground grid (developer inspect feel)
-    const grid = new THREE.GridHelper(6, 18, 0x4b5563, 0x2a303d);
+    // Subtle ground grid harmonized with #242039 Honey Arcade stage
+    const grid = new THREE.GridHelper(6, 18, 0x7a6c99, 0x3b335a);
     grid.position.y = -1.0;
     const gridMats = Array.isArray(grid.material) ? grid.material : [grid.material];
     gridMats.forEach((m) => {
       m.transparent = true;
-      m.opacity = 0.35;
+      m.opacity = 0.42;
     });
     scene.add(grid);
 
@@ -90,10 +90,10 @@ export function ThreeGlbViewer({
     camera.position.set(2.4, 1.5, 2.8);
     cameraRef.current = camera;
 
-    const hemi = new THREE.HemisphereLight(0xf8fafc, 0x334155, 1.25);
-    const key = new THREE.DirectionalLight(0xffffff, 2.1);
+    const hemi = new THREE.HemisphereLight(0xfff6e5, 0x2d2847, 1.3);
+    const key = new THREE.DirectionalLight(0xfff8eb, 2.15);
     key.position.set(4, 6, 4);
-    const fill = new THREE.DirectionalLight(0xcbd5e1, 0.9);
+    const fill = new THREE.DirectionalLight(0xffd79b, 0.85);
     fill.position.set(-4, 2, -3);
     scene.add(hemi, key, fill);
     lightsRef.current = { key, fill, hemi };
@@ -119,7 +119,6 @@ export function ThreeGlbViewer({
         if (disposed) return;
         const root = gltf.scene;
 
-        // Normalize scale & center at origin
         const box = new THREE.Box3().setFromObject(root);
         const size = new THREE.Vector3();
         const center = new THREE.Vector3();
@@ -201,7 +200,6 @@ export function ThreeGlbViewer({
     };
   }, [modelUrl]);
 
-  // Sync wireframe state
   useEffect(() => {
     const root = modelRootRef.current;
     if (!root) return;
@@ -219,31 +217,29 @@ export function ThreeGlbViewer({
     });
   }, [wireframe]);
 
-  // Sync auto-rotate
   useEffect(() => {
     if (controlsRef.current) {
       controlsRef.current.autoRotate = autoRotate;
     }
   }, [autoRotate]);
 
-  // Sync lighting preset
   useEffect(() => {
     const lights = lightsRef.current;
     if (!lights) return;
     if (lightPreset === "studio") {
-      lights.key.color.setHex(0xffffff);
-      lights.key.intensity = 2.1;
-      lights.fill.color.setHex(0xcbd5e1);
-      lights.hemi.color.setHex(0xf8fafc);
+      lights.key.color.setHex(0xfff8eb);
+      lights.key.intensity = 2.15;
+      lights.fill.color.setHex(0xffd79b);
+      lights.hemi.color.setHex(0xfff6e5);
     } else if (lightPreset === "warm") {
-      lights.key.color.setHex(0xffe4b5);
-      lights.key.intensity = 2.4;
-      lights.fill.color.setHex(0x94a3b8);
-      lights.hemi.color.setHex(0xfef3c7);
+      lights.key.color.setHex(0xffc86a);
+      lights.key.intensity = 2.45;
+      lights.fill.color.setHex(0xf19b55);
+      lights.hemi.color.setHex(0xfff0cb);
     } else {
       lights.key.color.setHex(0xdbeafe);
       lights.key.intensity = 2.2;
-      lights.fill.color.setHex(0x64748b);
+      lights.fill.color.setHex(0x8fa3bf);
       lights.hemi.color.setHex(0xe0f2fe);
     }
   }, [lightPreset]);
@@ -256,18 +252,18 @@ export function ThreeGlbViewer({
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-[var(--radius-md)] bg-[#14171f]">
+    <div className="relative h-full w-full overflow-hidden rounded-[var(--radius-md)] bg-[#1d1930]">
       <div
         ref={containerRef}
         className="h-full w-full cursor-grab active:cursor-grabbing"
-        aria-label={`Trình xem 3D tương tác cho ${title}`}
+        aria-label={`Interactive 3D inspector for ${title}`}
       />
 
       {status === "loading" && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-[#14171f]/80 text-white">
-          <Box className="h-6 w-6 animate-pulse text-[#60a5fa]" />
-          <p className="mt-2 text-xs font-medium text-white/80">
-            Đang nạp mô hình 3D (.GLB)...
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-[#1d1930]/85 text-[#FFF0CB]">
+          <Box className="h-6 w-6 animate-pulse text-[#FFC86A]" />
+          <p className="mt-2 text-xs font-medium text-[#FFF0CB]/85">
+            Loading 3D model (.GLB)...
           </p>
         </div>
       )}
@@ -275,20 +271,20 @@ export function ThreeGlbViewer({
       {status === "error" && posterUrl && (
         <div className="absolute inset-0">
           <img src={posterUrl} alt={title} className="h-full w-full object-cover" />
-          <div className="absolute bottom-3 left-3 rounded bg-black/75 px-2.5 py-1 text-xs text-white">
-            WebGL không khả dụng — hiển thị ảnh tĩnh
+          <div className="absolute bottom-3 left-3 rounded bg-[#242039]/85 px-2.5 py-1 text-xs text-[#FFF0CB]">
+            WebGL unavailable — showing static preview
           </div>
         </div>
       )}
 
       {/* Top-left telemetry badge */}
       <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-black/70 px-2 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-          <Box className="h-3.5 w-3.5 text-[#60a5fa]" />
+        <span className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#242039]/85 px-2 py-1 text-[11px] font-semibold text-[#FFF0CB] backdrop-blur-sm">
+          <Box className="h-3.5 w-3.5 text-[#FFC86A]" />
           3D Interactive Inspector
         </span>
         {stats && (
-          <span className="font-mono-num hidden rounded-[4px] bg-black/65 px-2 py-1 text-[11px] text-white/85 backdrop-blur-sm sm:inline-block">
+          <span className="font-mono-num hidden rounded-[4px] bg-[#242039]/80 px-2 py-1 text-[11px] text-[#FFF0CB]/90 backdrop-blur-sm sm:inline-block">
             {stats.triangles.toLocaleString()} tris · {stats.meshes} mesh
           </span>
         )}
@@ -296,17 +292,17 @@ export function ThreeGlbViewer({
 
       {/* Bottom control dock */}
       <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="hidden text-[11px] text-white/70 sm:inline">
-          Kéo để xoay · Cuộn để phóng to
+        <span className="hidden text-[11px] text-[#FFF0CB]/75 sm:inline">
+          Drag to orbit · Scroll to zoom
         </span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setWireframe((v) => !v)}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-[4px] px-2.5 text-xs font-medium transition-colors ${
+            className={`inline-flex h-8 items-center gap-1.5 rounded-[4px] px-2.5 text-xs font-semibold transition-colors ${
               wireframe
-                ? "bg-[#3b82f6] text-white"
-                : "bg-black/70 text-white/90 hover:bg-black/90"
+                ? "bg-[#FFC86A] text-[#242039]"
+                : "bg-[#242039]/85 text-[#FFF0CB] hover:bg-[#242039]"
             }`}
           >
             <Grid3X3 className="h-3.5 w-3.5" />
@@ -320,9 +316,9 @@ export function ThreeGlbViewer({
                 p === "studio" ? "warm" : p === "warm" ? "cool" : "studio",
               )
             }
-            className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-black/70 px-2.5 text-xs font-medium text-white/90 hover:bg-black/90"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[#242039]/85 px-2.5 text-xs font-medium text-[#FFF0CB] hover:bg-[#242039]"
           >
-            <SunMedium className="h-3.5 w-3.5" />
+            <SunMedium className="h-3.5 w-3.5 text-[#FFC86A]" />
             {lightPreset === "studio"
               ? "Studio"
               : lightPreset === "warm"
@@ -333,8 +329,8 @@ export function ThreeGlbViewer({
           <button
             type="button"
             onClick={() => setAutoRotate((v) => !v)}
-            aria-label={autoRotate ? "Tạm dừng tự xoay" : "Bật tự xoay"}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] bg-black/70 text-white/90 hover:bg-black/90"
+            aria-label={autoRotate ? "Pause auto-rotation" : "Enable auto-rotation"}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] bg-[#242039]/85 text-[#FFF0CB] hover:bg-[#242039]"
           >
             {autoRotate ? (
               <Pause className="h-3.5 w-3.5" />
@@ -346,8 +342,8 @@ export function ThreeGlbViewer({
           <button
             type="button"
             onClick={resetCamera}
-            aria-label="Đặt lại góc nhìn camera"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] bg-black/70 text-white/90 hover:bg-black/90"
+            aria-label="Reset camera view"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] bg-[#242039]/85 text-[#FFF0CB] hover:bg-[#242039]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>

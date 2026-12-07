@@ -16,6 +16,13 @@
     color: var(--ink-primary);
   }
 
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  }
+
   :focus-visible {
     outline: 2px solid var(--border-focus);
     outline-offset: 2px;
@@ -58,6 +65,22 @@
 
 .ns-card-interactive:hover .ns-thumb-zoom {
   transform: scale(1.03);
+}
+
+.ns-btn-primary {
+  background-color: var(--accent);
+  color: var(--ink-on-accent);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.ns-btn-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+.ns-btn-primary:active {
+  transform: translateY(1px);
 }
 
 .font-mono-num {

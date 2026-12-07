@@ -6,7 +6,7 @@ export default function CommissionsPage() {
     <Suspense
       fallback={
         <div className="ns-wrap py-12 text-sm text-[var(--ink-muted)]">
-          Đang tải danh sách Artist Commissions...
+          Loading artist commissions directory...
         </div>
       }
     >

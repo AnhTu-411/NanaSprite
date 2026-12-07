@@ -1,97 +1,115 @@
 import Link from "next/link";
-import { BrandMark } from "./BrandMark";
+import { BrandLogo } from "./BrandMark";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
+    <footer className="mt-20 border-t border-[#3a3359] bg-[#242039] text-[#FFF0CB]">
       <div className="ns-wrap py-12">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <BrandMark className="h-6 w-6" />
-              <span className="font-[family-name:var(--font-display)] text-base font-bold">
-                NanaSprite
-              </span>
+            <Link href="/" aria-label="NanaSprite Home" className="inline-flex">
+              <BrandLogo showTagline inverted />
             </Link>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-[var(--ink-secondary)]">
-              Nền tảng giao dịch tài nguyên game kiểm duyệt và dịch vụ thuê Artist
-              Commission dành cho lập trình viên Unity, Unreal Engine và Godot.
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#D7CAB1]">
+              Curated game asset storefront and milestone-escrow artist
+              commissions built for Unity, Unreal Engine, and Godot teams.
             </p>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
-              Khám phá tài nguyên
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm text-[var(--ink-secondary)]">
+            <h3 className="text-sm font-semibold text-[#FFC86A]">Catalog</h3>
+            <ul className="mt-3 space-y-2 text-sm text-[#D7CAB1]">
               <li>
-                <Link href="/assets?category=3d-models" className="hover:text-[var(--ink-primary)]">
-                  3D Models & Characters
+                <Link
+                  href="/assets?category=3d-models"
+                  className="transition-colors hover:text-[#FFF0CB]"
+                >
+                  3D Models &amp; Characters
                 </Link>
               </li>
               <li>
-                <Link href="/assets?category=2d-sprites" className="hover:text-[var(--ink-primary)]">
-                  2D & Pixel Sprites
+                <Link
+                  href="/assets?category=2d-sprites"
+                  className="transition-colors hover:text-[#FFF0CB]"
+                >
+                  2D &amp; Pixel Sprites
                 </Link>
               </li>
               <li>
-                <Link href="/assets?category=vfx-shaders" className="hover:text-[var(--ink-primary)]">
-                  VFX & Shaders
+                <Link
+                  href="/assets?category=vfx-shaders"
+                  className="transition-colors hover:text-[#FFF0CB]"
+                >
+                  VFX &amp; Shaders
                 </Link>
               </li>
               <li>
-                <Link href="/assets?category=audio-sfx" className="hover:text-[var(--ink-primary)]">
-                  Audio & SFX
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
-              Dịch vụ & Giao dịch
-            </h3>
-            <ul className="mt-3 space-y-2 text-sm text-[var(--ink-secondary)]">
-              <li>
-                <Link href="/commissions" className="hover:text-[var(--ink-primary)]">
-                  Thuê Artist Commission
-                </Link>
-              </li>
-              <li>
-                <Link href="/assets?onSale=1" className="hover:text-[var(--ink-primary)]">
-                  Ưu đãi & Voucher
-                </Link>
-              </li>
-              <li>
-                <Link href="/cart" className="hover:text-[var(--ink-primary)]">
-                  Giỏ hàng & Thanh toán
-                </Link>
-              </li>
-              <li>
-                <Link href="/auth" className="hover:text-[var(--ink-primary)]">
-                  Đăng ký trở thành Artist
+                <Link
+                  href="/assets?category=audio-sfx"
+                  className="transition-colors hover:text-[#FFF0CB]"
+                >
+                  Audio &amp; SFX
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
-              Chính sách & An toàn
+            <h3 className="text-sm font-semibold text-[#FFC86A]">Marketplace</h3>
+            <ul className="mt-3 space-y-2 text-sm text-[#D7CAB1]">
+              <li>
+                <Link
+                  href="/commissions"
+                  className="transition-colors hover:text-[#FFF0CB]"
+                >
+                  Hire an Artist
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/assets?onSale=1"
+                  className="transition-colors hover:text-[#FFF0CB]"
+                >
+                  Deals &amp; Vouchers
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/cart"
+                  className="transition-colors hover:text-[#FFF0CB]"
+                >
+                  Cart &amp; Checkout
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/auth"
+                  className="transition-colors hover:text-[#FFF0CB]"
+                >
+                  Become a Verified Artist
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-[#FFC86A]">
+              Trust &amp; Licensing
             </h3>
-            <ul className="mt-3 space-y-2 text-sm text-[var(--ink-secondary)]">
-              <li>Kiểm duyệt bản quyền trước khi xuất bản</li>
-              <li>Tải xuống lâu dài theo phiên bản Snapshot</li>
-              <li>Thanh toán bảo mật qua Stripe & PayPal</li>
-              <li>Hoàn tiền minh bạch trong 14 ngày</li>
+            <ul className="mt-3 space-y-2 text-sm text-[#D7CAB1]">
+              <li>Human review before publication</li>
+              <li>Permanent versioned snapshot downloads</li>
+              <li>Protected Stripe &amp; PayPal payments</li>
+              <li>14-day dispute &amp; refund coverage</li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col justify-between gap-2 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center">
-          <p>© 2026 NanaSprite Marketplace. Modular Monolith OOAD Project.</p>
+        <div className="mt-10 flex flex-col justify-between gap-2 border-t border-[#3a3359] pt-6 text-xs text-[#A198B8] sm:flex-row sm:items-center">
+          <p>© 2026 NanaSprite Marketplace. Modular Monolith Architecture.</p>
           <p>
-            Demo media via Kenney.nl (CC0), OpenGameArt.org, Khronos glTF Sample Assets &amp; attributed indie creators.
+            Demo media via Kenney.nl (CC0), OpenGameArt.org, Khronos glTF Sample
+            Assets &amp; attributed indie creators.
           </p>
         </div>
       </div>

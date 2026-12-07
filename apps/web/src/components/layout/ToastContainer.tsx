@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Info, AlertCircle, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 import { useAppStore } from "@/core/store/app-store";
 
 export function ToastContainer() {
@@ -22,7 +22,7 @@ export function ToastContainer() {
           ) : t.tone === "error" ? (
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sale)]" />
           ) : (
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]" />
           )}
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-[var(--ink-primary)]">
@@ -37,7 +37,7 @@ export function ToastContainer() {
           <button
             type="button"
             onClick={() => dismissToast(t.id)}
-            aria-label="Đóng thông báo"
+            aria-label="Dismiss notification"
             className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
           >
             <X className="h-3.5 w-3.5" />

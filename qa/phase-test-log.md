@@ -11,6 +11,7 @@ Nhật ký kiểm thử tự động và theo dõi lỗi theo từng Phase. Mọ
 | **Phase 0** | Monorepo, Lockfile, Strict TS, 12-Module Parity, `.gitignore`, REST Contracts | 5/6 PASS (lỗi Lint) | `BUG-001` | **6/6 PASS** | `pnpm install --frozen-lockfile && pnpm typecheck && pnpm lint` |
 | **Phase 1** | Seed Zod Schema, 126 Local Media Files, 22-Table FK Integrity, Business Rules | 8/10 PASS | `BUG-002`, `BUG-003` | **10/10 PASS** | `pnpm test:unit` |
 | **Phase 2** | ESLint, Production Build, 8-Route Browser E2E, Responsive (`1440/768/390`), 3D GLB, Audio, Checkout | 7/8 E2E + 1 lint warning + 3 UI defects | `BUG-004`, `BUG-005`, `UI-001`–`UI-003` | **10/10 PASS** | `pnpm lint && pnpm build && pnpm test:e2e` |
+| **Phase 2.5 (Rebrand & EN)** | Honey Palette (`#242039/#FFC86A/#F19B55/#FFF0CB`), Pixel Mascot Logo + Favicon, `Rubik`/`Figtree`/`IBM Plex Mono`, 100% English UI & Seed, Anti-Slop Pass | 2 localization leaks + lazy image blanks | `BUG-006`, `UI-004` | **10/10 E2E + 11/11 Unit PASS** | `pnpm lint; pnpm typecheck; pnpm test:unit; pnpm --filter @nanasprite/web build; pnpm test:e2e` |
 
 ---
 
@@ -60,6 +61,33 @@ Nhật ký kiểm thử tự động và theo dõi lỗi theo từng Phase. Mọ
 * **Cách sửa:** Xóa import dư `Volume2` và đổi sang import chuẩn `@nanasprite/shared` + `../src/core/api/mock-rest.repository` không đuôi `.ts`.
 * **Trạng thái xác nhận:** **FIXED & VERIFIED** (`pnpm lint` 0 warning, `pnpm typecheck` 3/3 PASS).
 
+### `BUG-006` — Rò rỉ chuỗi tiếng Việt còn sót trong `seed-catalog.json` & `AppShell.tsx` (Phase 2.5)
+* **Thời điểm phát hiện:** 2026-12-07 (quét regex tự động trước khi build)
+* **Mức độ:** Medium (chưa đạt yêu cầu 100% thuần tiếng Anh)
+* **Triệu chứng:**
+  1. 3 mô tả trong `seed-catalog.json` (`max_asset_upload_mb`, `refund_policy_days`, `payment_gateways_enabled`) vẫn còn tiếng Việt do tên `configKey` khác khóa ánh xạ ban đầu.
+  2. Liên kết hỗ trợ bàn phím `AppShell.tsx:24` vẫn giữ text `"Chuyển đến nội dung chính"` và class `focus:text-white` (kém tương phản trên nền nút vàng mật ong `#F19B55`).
+* **Cách sửa:** Dịch chính xác 3 bản ghi `systemConfigs` còn lại sang tiếng Anh, đổi skip-link thành `"Skip to main content"` với `focus:text-[var(--ink-on-accent)]` (`#242039`), và bổ sung test tự động `P2-09` quét toàn bộ 8 route đảm bảo `<html lang="en">` và 0 ký tự tiếng Việt.
+* **Trạng thái xác nhận:** **FIXED & VERIFIED** (`0` chuỗi tiếng Việt trong `apps/web/src/`, `P2-09 PASS`).
+
+### `UI-004` — Ảnh thumbnail phía dưới trang bị trống khung kem trước khi cuộn (`loading="lazy"`) (Phase 2.5)
+* **Thời điểm phát hiện:** 2026-12-07 (kiểm tra ảnh chụp thực tế `home-honey-light-1440.png` & `assets-honey-1440.png`)
+* **Mức độ:** Medium (ảnh hưởng trải nghiệm khi cuộn nhanh & chụp kiểm định toàn trang)
+* **Triệu chứng:** Các hàng card phía dưới (`Free Starter Packs`, `Verified Studios for Custom Work`, hàng cuối `/assets`) hiển thị khung trống màu kem do thuộc tính `loading="lazy"` chưa kích hoạt tải ảnh.
+* **Nguyên nhân gốc:** `AssetCard.tsx` và `StorefrontHomeClient.tsx` dùng `loading="lazy"` cho cả bộ ảnh cục bộ dung lượng nhẹ (`~20–40 KB`/ảnh, tối đa 18–24 thẻ/trang).
+* **Cách sửa:** Chuyển sang `decoding="async"` (bỏ `loading="lazy"`) để ảnh cục bộ hiển thị tức thì không nhấp nháy khung trống; chụp lại toàn bộ ảnh Light/Dark/Browse xác nhận 100% ảnh hiện sắc nét.
+* **Trạng thái xác nhận:** **FIXED & VERIFIED** (`home-honey-light-1440.png`, `home-honey-dark-1440.png`, `assets-honey-1440.png`).
+
+### Các nâng cấp Anti-Slop, Thương hiệu & Typography hoàn thiện ở Phase 2.5
+* **Bảng màu Honey ("Mật ong"):** Thay toàn bộ màu xanh cobalt SaaS mặc định (`#1668E3`) bằng hệ màu thương hiệu `#242039` (Deep Ink), `#FFC86A` (Honey Gold), `#F19B55` (Tangerine Amber), `#FFF0CB` (Warm Cream) trên nền kem ấm `#FFFBF2` (Light) và Midnight Arcade `#1A172B`/`#242039` (Dark), đảm bảo tương phản AA/AAA (`--ink-on-accent: #242039`, `--accent-text: #A94F12`).
+* **Logo Pixel-Perfect & Favicon:** Trích xuất chính xác ma trận pixel `14×13` của linh vật và `138×20` của chữ `NanaSprite` thành SVG `crispEdges` (`BrandMark.tsx`) thích ứng mượt cả Light & Dark mode, kèm favicon `apps/web/src/app/icon.svg` và lưu bản gốc `apps/web/public/brand/nanasprite-logo-dark.png`.
+* **Typography mềm mại hơn & áp dụng đồng bộ:** Đổi `Inter` + `Plus Jakarta Sans` sang **`Rubik`** (headings — góc bo nhẹ ấm áp, hài hòa logo pixel), **`Figtree`** (body & UI controls — thân thiện hơn Inter nhưng vẫn sắc nét kỹ thuật), và **`IBM Plex Mono`** (giá, dung lượng, mã voucher, thông số 3D); áp dụng tường minh `--font-display` cho `h1–h4` trong `globals.css`.
+* **Gỡ bỏ mẫu AI-slop trên trang chủ (`StorefrontHomeClient.tsx`):**
+  1. Đổi Hero sang banner tối `#242039` kiểu storefront Unity, xóa eyebrow ALL-CAPS và dải 3 KPI thống kê kiểu SaaS template.
+  2. Thay lưới 7 hộp icon lặp lại bằng thanh danh mục ngang gọn gàng (Unity-style category strip).
+  3. Xóa hộp thông báo promo màu xám, tích hợp nút `Copy NANA20` trực tiếp vào dải nền ấm toàn chiều ngang `Flash Deals`.
+  4. Thay badge xanh lặp lại ở thẻ Studio bằng **2 ảnh tác phẩm thực tế** của từng Artist.
+
 ### Các lỗi giao diện đã phát hiện & sửa trong vòng chụp ảnh kiểm định Phase 2 (`UI-001` – `UI-003`)
 * **`UI-001`:** Hero mosaic trang chủ ban đầu dùng 4 thẻ (`1` rộng + `3` nhỏ) để lại 1 khoảng trống lẻ ở hàng dưới → sửa còn **3 thẻ** (`1` rộng + `2` nhỏ) cân khung hoàn toàn (`StorefrontHomeClient.tsx`).
 * **`UI-002`:** Trang `/assets` để `PAGE_SIZE = 16` trong lưới 3 cột khiến trang 1 thừa 1 card lẻ cuối hàng → đổi sang `PAGE_SIZE = 18` chia hết cho cả 2 và 3 cột (`BrowseAssetsClient.tsx`).
@@ -105,3 +133,5 @@ Nhật ký kiểm thử tự động và theo dõi lỗi theo từng Phase. Mọ
 | `P2-06` | Luồng E2E Cart → Checkout → đổi Stripe sang PayPal tự gỡ `STRIPE15` (`BUG-004` đã sửa) → áp `NANA20` → xuất hóa đơn `INV-NS-2026-*` | PASS |
 | `P2-07` | Form đăng ký `/auth` kiểm tra và báo lỗi mật khẩu yếu đúng quy tắc `BR01-1` | PASS |
 | `P2-08` | `DemoRoleSwitcher` chuyển đổi mượt giữa `Buyer → Guest → Buyer` | PASS |
+| `P2-09` | Kiểm định 100% thuần tiếng Anh: `<html lang="en">` và `0` dấu tiếng Việt trên toàn bộ 8 route | PASS |
+| `P2-10` | Xác nhận bảng màu Honey (`#242039/#F19B55/#FFC86A/#FFF0CB`), font `Rubik` + `Figtree` và SVG logo pixel `crispEdges` trên Header/Footer | PASS |

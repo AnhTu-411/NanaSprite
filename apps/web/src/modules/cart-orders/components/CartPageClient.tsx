@@ -32,15 +32,15 @@ export function CartPageClient() {
   if (!currentUser) {
     return (
       <main className="ns-wrap py-16 text-center">
-        <h1 className="text-2xl font-bold">Giỏ hàng (UC-15)</h1>
+        <h1 className="text-2xl font-bold">Shopping Cart</h1>
         <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-          Vui lòng đăng nhập bằng tài khoản Buyer hoặc Artist để quản lý giỏ hàng.
+          Sign in with a Buyer or Artist account to manage your cart and buylist.
         </p>
         <Link
           href="/auth"
-          className="mt-5 inline-flex h-10 items-center rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-sm font-semibold text-white"
+          className="ns-btn-primary mt-5 inline-flex h-10 items-center rounded-[var(--radius-sm)] px-4 text-sm font-semibold"
         >
-          Đăng nhập ngay
+          Sign In
         </Link>
       </main>
     );
@@ -50,11 +50,9 @@ export function CartPageClient() {
     <main className="ns-wrap py-8">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold sm:text-3xl">
-            Giỏ hàng &amp; Danh sách mua (Buylist)
-          </h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">Cart &amp; Buylist</h1>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Tích chọn các Asset muốn đưa vào đơn thanh toán tiếp theo (UC-15).
+            Select the assets you want to include in your next checkout order.
           </p>
         </div>
 
@@ -65,7 +63,7 @@ export function CartPageClient() {
             className="inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] px-3 text-xs font-semibold text-[var(--sale)] hover:bg-[var(--sale-tint)]"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            Xóa toàn bộ giỏ hàng
+            Clear Cart
           </button>
         )}
       </div>
@@ -73,12 +71,12 @@ export function CartPageClient() {
       {detailed.length === 0 ? (
         <div className="mt-8 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-6 py-16 text-center">
           <ShoppingBag className="mx-auto h-8 w-8 text-[var(--ink-muted)]" />
-          <p className="mt-3 text-base font-semibold">Giỏ hàng chưa có Asset nào</p>
+          <p className="mt-3 text-base font-semibold">Your cart is empty</p>
           <Link
             href="/assets"
-            className="mt-4 inline-flex h-10 items-center rounded-[var(--radius-sm)] bg-[var(--accent)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+            className="ns-btn-primary mt-4 inline-flex h-10 items-center rounded-[var(--radius-sm)] px-5 text-sm font-semibold"
           >
-            Khám phá kho Assets
+            Browse Assets
           </Link>
         </div>
       ) : (
@@ -95,7 +93,7 @@ export function CartPageClient() {
                     type="checkbox"
                     checked={cartItem.selectedForBuylist}
                     onChange={() => toggleCartSelection(asset.assetId)}
-                    aria-label={`Chọn ${asset.title} vào Buylist`}
+                    aria-label={`Include ${asset.title} in buylist`}
                     className="h-4 w-4 shrink-0 rounded accent-[var(--accent)]"
                   />
                   <Link
@@ -111,7 +109,7 @@ export function CartPageClient() {
                   <div className="min-w-0 flex-1">
                     <Link
                       href={`/assets/${asset.slug}`}
-                      className="line-clamp-1 text-sm font-bold text-[var(--ink-primary)] hover:text-[var(--accent)]"
+                      className="line-clamp-1 text-sm font-bold text-[var(--ink-primary)] hover:text-[var(--accent-text)]"
                     >
                       {asset.title}
                     </Link>
@@ -128,7 +126,7 @@ export function CartPageClient() {
                       onClick={() => void removeFromCart(asset.assetId)}
                       className="mt-1 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--sale)]"
                     >
-                      Xóa
+                      Remove
                     </button>
                   </div>
                 </div>
@@ -137,16 +135,16 @@ export function CartPageClient() {
           </div>
 
           <aside className="ns-card p-5 lg:sticky lg:top-24 lg:col-span-4">
-            <h2 className="text-base font-bold">Tóm tắt Buylist</h2>
+            <h2 className="text-base font-bold">Buylist Summary</h2>
             <dl className="mt-4 space-y-2.5 border-b border-[var(--border-subtle)] pb-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-[var(--ink-secondary)]">Số Asset đã chọn</dt>
+                <dt className="text-[var(--ink-secondary)]">Selected assets</dt>
                 <dd className="font-mono-num font-semibold">
                   {selectedItems.length} / {detailed.length}
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-[var(--ink-secondary)]">Tạm tính</dt>
+                <dt className="text-[var(--ink-secondary)]">Subtotal</dt>
                 <dd className="font-mono-num text-lg font-bold text-[var(--ink-primary)]">
                   {formatUsd(subtotal)}
                 </dd>
@@ -156,17 +154,17 @@ export function CartPageClient() {
             <Link
               href="/checkout"
               aria-disabled={selectedItems.length === 0}
-              className={`mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold text-white transition-colors ${
+              className={`mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold transition-colors ${
                 selectedItems.length === 0
-                  ? "pointer-events-none bg-[var(--border-strong)]"
-                  : "bg-[var(--accent)] hover:bg-[var(--accent-hover)]"
+                  ? "pointer-events-none bg-[var(--border-strong)] text-[var(--ink-muted)]"
+                  : "ns-btn-primary"
               }`}
             >
-              Chuyển sang Thanh toán
+              Proceed to Checkout
               <ArrowRight className="h-4 w-4" />
             </Link>
             <p className="mt-2.5 text-center text-xs text-[var(--ink-muted)]">
-              Áp dụng mã Voucher (NANA20, INDIE5, STRIPE15) ở bước tiếp theo.
+              Apply voucher codes (NANA20, INDIE5, STRIPE15) at the next step.
             </p>
           </aside>
         </div>

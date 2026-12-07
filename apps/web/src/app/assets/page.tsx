@@ -6,7 +6,7 @@ export default function AssetsPage() {
     <Suspense
       fallback={
         <div className="ns-wrap py-12 text-sm text-[var(--ink-muted)]">
-          Đang tải danh mục tài nguyên...
+          Loading asset catalog...
         </div>
       }
     >

@@ -55,7 +55,7 @@ export function AudioWaveformPlayer({
     if (!audio) return;
 
     const onTime = () => setCurrentTime(audio.currentTime);
-    const onMeta = () => setDuration(audio.duration || 0);
+    const onMeta = () => setDuration(audio.duration || fallbackDurationSec || 0);
     const onEnded = () => setPlaying(false);
 
     audio.addEventListener("timeupdate", onTime);
@@ -68,7 +68,7 @@ export function AudioWaveformPlayer({
       audio.removeEventListener("ended", onEnded);
       audio.pause();
     };
-  }, [src]);
+  }, [src, fallbackDurationSec]);
 
   async function togglePlay() {
     const audio = audioRef.current;
@@ -110,8 +110,8 @@ export function AudioWaveformPlayer({
           <button
             type="button"
             onClick={() => void togglePlay()}
-            aria-label={playing ? `Tạm dừng ${title}` : `Nghe thử ${title}`}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white transition-colors hover:bg-[var(--accent-hover)]"
+            aria-label={playing ? `Pause ${title}` : `Play preview for ${title}`}
+            className="ns-btn-primary inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
           >
             {playing ? (
               <Pause className="h-4 w-4 fill-current" />
@@ -125,7 +125,7 @@ export function AudioWaveformPlayer({
               {title}
             </p>
             <p className="text-xs text-[var(--ink-muted)]">
-              Audio Demo · {formatLabel}
+              Audio Preview · {formatLabel}
             </p>
           </div>
         </div>
@@ -137,7 +137,7 @@ export function AudioWaveformPlayer({
           <button
             type="button"
             onClick={toggleMute}
-            aria-label={muted ? "Bật tiếng" : "Tắt tiếng"}
+            aria-label={muted ? "Unmute audio" : "Mute audio"}
             className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-xs)] text-[var(--ink-secondary)] hover:bg-[var(--bg-inset)]"
           >
             {muted ? (
@@ -152,7 +152,7 @@ export function AudioWaveformPlayer({
       {/* Interactive click-to-seek waveform bars */}
       <div
         role="slider"
-        aria-label="Thanh tiến trình âm thanh"
+        aria-label="Audio playback progress"
         aria-valuemin={0}
         aria-valuemax={Math.round(duration || 100)}
         aria-valuenow={Math.round(currentTime)}
@@ -166,7 +166,7 @@ export function AudioWaveformPlayer({
               key={idx}
               type="button"
               onClick={() => seekToBar(idx)}
-              aria-label={`Tua tới vị trí ${Math.round((idx / bars.length) * 100)}%`}
+              aria-label={`Seek to ${Math.round((idx / bars.length) * 100)}%`}
               className="group flex h-full flex-1 items-end focus:outline-none"
             >
               <span

@@ -17,7 +17,7 @@ import {
 import { mockRepository } from "@/core/api/mock-rest.repository";
 import { useAppStore } from "@/core/store/app-store";
 import { formatUsd, getFinalPrice } from "@/core/utils/format";
-import { BrandMark } from "./BrandMark";
+import { BrandLogo } from "./BrandMark";
 
 const NAV_CATEGORIES = [
   { slug: "3d-models", label: "3D" },
@@ -90,21 +90,18 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
       <div className="ns-wrap flex h-16 items-center justify-between gap-4">
-        {/* Brand */}
+        {/* Brand + Primary Navigation */}
         <div className="flex items-center gap-6">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2.5 text-[var(--ink-primary)]"
+            aria-label="NanaSprite Home"
+            className="flex shrink-0 items-center"
           >
-            <BrandMark className="h-7 w-7" />
-            <span className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight">
-              NanaSprite
-            </span>
+            <BrandLogo />
           </Link>
 
-          {/* Primary Nav — Unity Asset Store style concise bar */}
           <nav
-            aria-label="Danh mục chính"
+            aria-label="Primary navigation"
             className="hidden items-center gap-1 lg:flex"
           >
             <div
@@ -157,24 +154,24 @@ export function SiteHeader() {
                         <Link
                           href="/assets?onSale=1"
                           onClick={() => setCatsOpen(false)}
-                          className="font-medium text-[var(--sale)] hover:underline"
+                          className="font-semibold text-[var(--sale)] hover:underline"
                         >
-                          Đang giảm giá
+                          On Sale
                         </Link>
                         <Link
                           href="/assets?free=1"
                           onClick={() => setCatsOpen(false)}
-                          className="font-medium text-[var(--success)] hover:underline"
+                          className="font-semibold text-[var(--success)] hover:underline"
                         >
-                          Miễn phí (CC0)
+                          Free (CC0)
                         </Link>
                       </div>
                       <Link
                         href="/assets"
                         onClick={() => setCatsOpen(false)}
-                        className="font-medium text-[var(--accent)] hover:underline"
+                        className="font-semibold text-[var(--accent-text)] hover:underline"
                       >
-                        Xem tất cả →
+                        Browse all →
                       </Link>
                     </div>
                   </div>
@@ -194,7 +191,7 @@ export function SiteHeader() {
 
             <Link
               href="/commissions"
-              className="inline-flex h-9 items-center rounded-[var(--radius-sm)] px-2.5 text-sm font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent-tint)]"
+              className="inline-flex h-9 items-center rounded-[var(--radius-sm)] px-2.5 text-sm font-semibold text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-tint)]"
             >
               Commissions
             </Link>
@@ -216,9 +213,9 @@ export function SiteHeader() {
               value={query}
               onFocus={() => setSearchFocused(true)}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm 3D, 2D sprite, VFX, SFX, Unity/Godot..."
-              aria-label="Tìm kiếm tài nguyên game"
-              className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--border-focus)] focus:bg-[var(--bg-canvas)] focus:outline-none"
+              placeholder="Search 3D, 2D sprites, VFX, SFX, Unity/Godot..."
+              aria-label="Search game assets"
+              className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--border-focus)] focus:bg-[var(--bg-elevated)] focus:outline-none"
             />
           </form>
 
@@ -257,9 +254,9 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={handleSearchSubmit}
-                className="w-full border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-left text-xs font-medium text-[var(--accent)] hover:underline"
+                className="w-full border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-left text-xs font-semibold text-[var(--accent-text)] hover:underline"
               >
-                Xem toàn bộ kết quả cho &ldquo;{query.trim()}&rdquo; →
+                View all results for &ldquo;{query.trim()}&rdquo; →
               </button>
             </div>
           )}
@@ -271,9 +268,9 @@ export function SiteHeader() {
             type="button"
             onClick={toggleTheme}
             aria-label={
-              theme === "light" ? "Chuyển sang Dark mode" : "Chuyển sang Light mode"
+              theme === "light" ? "Switch to Dark mode" : "Switch to Light mode"
             }
-            title={theme === "light" ? "Dark Pro Studio" : "Light Studio"}
+            title={theme === "light" ? "Dark Arcade mode" : "Honey Light mode"}
             className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
           >
             {theme === "light" ? (
@@ -300,12 +297,12 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setCartDrawerOpen(true)}
-            aria-label={`Mở giỏ hàng (${cartItems.length} sản phẩm)`}
+            aria-label={`Open cart (${cartItems.length} items)`}
             className="relative inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
           >
             <ShoppingCart className="h-4 w-4" />
             {cartItems.length > 0 && (
-              <span className="font-mono-num flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent)] px-1.5 text-[11px] font-semibold text-[var(--ink-on-accent)]">
+              <span className="font-mono-num flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent)] px-1.5 text-[11px] font-bold text-[var(--ink-on-accent)]">
                 {cartItems.length}
               </span>
             )}
@@ -316,7 +313,7 @@ export function SiteHeader() {
               href="/auth"
               className="hidden h-9 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] sm:inline-flex"
             >
-              <UserIcon className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <UserIcon className="h-3.5 w-3.5 text-[var(--accent-text)]" />
               <span className="max-w-[110px] truncate">{currentUser.fullName}</span>
               <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ink-secondary)]">
                 {role}
@@ -325,16 +322,16 @@ export function SiteHeader() {
           ) : (
             <Link
               href="/auth"
-              className="inline-flex h-9 items-center rounded-[var(--radius-sm)] bg-[var(--accent)] px-3.5 text-sm font-medium text-[var(--ink-on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+              className="ns-btn-primary inline-flex h-9 items-center rounded-[var(--radius-sm)] px-3.5 text-sm font-semibold"
             >
-              Đăng nhập
+              Sign In
             </Link>
           )}
 
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            aria-label="Mở menu điều hướng"
+            aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
             className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] lg:hidden"
           >
@@ -352,7 +349,7 @@ export function SiteHeader() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm kiếm 3D, 2D, VFX, Audio..."
+              placeholder="Search 3D, 2D, VFX, Audio..."
               className="h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] pl-9 pr-3 text-sm"
             />
           </form>
@@ -362,12 +359,12 @@ export function SiteHeader() {
               onClick={() => setMobileMenuOpen(false)}
               className="flex h-11 items-center rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] px-3 text-sm font-medium"
             >
-              Tất cả Assets
+              All Assets
             </Link>
             <Link
               href="/commissions"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex h-11 items-center rounded-[var(--radius-sm)] bg-[var(--accent-tint)] px-3 text-sm font-semibold text-[var(--accent)]"
+              className="flex h-11 items-center rounded-[var(--radius-sm)] bg-[var(--accent-tint)] px-3 text-sm font-semibold text-[var(--accent-text)]"
             >
               Commissions
             </Link>
@@ -388,14 +385,14 @@ export function SiteHeader() {
               onClick={() => setMobileMenuOpen(false)}
               className="flex h-11 flex-1 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] text-sm font-medium"
             >
-              Giỏ hàng ({cartItems.length})
+              Cart ({cartItems.length})
             </Link>
             <Link
               href="/auth"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex h-11 flex-1 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--accent)] text-sm font-medium text-[var(--ink-on-accent)]"
+              className="ns-btn-primary flex h-11 flex-1 items-center justify-center rounded-[var(--radius-sm)] text-sm font-semibold"
             >
-              {currentUser ? `${role}` : "Đăng nhập"}
+              {currentUser ? role : "Sign In"}
             </Link>
           </div>
         </div>

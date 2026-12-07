@@ -40,7 +40,7 @@ export function AssetCard({ asset }: AssetCardProps) {
           <img
             src={asset.thumbnailUrl}
             alt={asset.title}
-            loading="lazy"
+            decoding="async"
             className="ns-thumb-zoom h-full w-full object-cover"
           />
         </Link>
@@ -48,18 +48,18 @@ export function AssetCard({ asset }: AssetCardProps) {
         {/* Functional top-left indicators (only when genuinely present) */}
         <div className="pointer-events-none absolute left-2 top-2 flex items-center gap-1.5">
           {asset.price > 0 && asset.discountPercent > 0 && (
-            <span className="font-mono-num rounded-[4px] bg-[var(--sale)] px-1.5 py-0.5 text-[11px] font-bold text-white">
+            <span className="font-mono-num rounded-[4px] bg-[var(--sale)] px-1.5 py-0.5 text-[11px] font-bold text-[#FFFBF2]">
               -{asset.discountPercent}%
             </span>
           )}
           {asset.previewMediaType === "glb" && (
-            <span className="inline-flex items-center gap-1 rounded-[4px] bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1 rounded-[4px] bg-[#242039]/85 px-1.5 py-0.5 text-[11px] font-semibold text-[#FFC86A] backdrop-blur-sm">
               <Box className="h-3 w-3" />
               3D
             </span>
           )}
           {asset.previewMediaType === "audio" && (
-            <span className="inline-flex items-center gap-1 rounded-[4px] bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1 rounded-[4px] bg-[#242039]/85 px-1.5 py-0.5 text-[11px] font-semibold text-[#FFC86A] backdrop-blur-sm">
               <Volume2 className="h-3 w-3" />
               Audio
             </span>
@@ -72,13 +72,13 @@ export function AssetCard({ asset }: AssetCardProps) {
           onClick={() => void toggleWishlist(asset.assetId)}
           aria-label={
             isWishlisted
-              ? `Bỏ lưu ${asset.title} khỏi Wishlist`
-              : `Lưu ${asset.title} vào Wishlist`
+              ? `Remove ${asset.title} from Wishlist`
+              : `Save ${asset.title} to Wishlist`
           }
           className={`absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
             isWishlisted
-              ? "border-transparent bg-[var(--sale)] text-white"
-              : "border-white/20 bg-black/55 text-white opacity-90 hover:bg-black/80"
+              ? "border-transparent bg-[var(--sale)] text-[#FFFBF2]"
+              : "border-[#FFF0CB]/25 bg-[#242039]/70 text-[#FFF0CB] opacity-90 hover:bg-[#242039]"
           }`}
         >
           <Heart className={`h-3.5 w-3.5 ${isWishlisted ? "fill-current" : ""}`} />
@@ -93,7 +93,7 @@ export function AssetCard({ asset }: AssetCardProps) {
 
         <Link
           href={`/assets/${asset.slug}`}
-          className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent)]"
+          className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-text)]"
         >
           {asset.title}
         </Link>
@@ -137,26 +137,26 @@ export function AssetCard({ asset }: AssetCardProps) {
               className="inline-flex h-8 items-center gap-1 rounded-[var(--radius-xs)] bg-[var(--success-tint)] px-2.5 text-xs font-semibold text-[var(--success)]"
             >
               <Check className="h-3.5 w-3.5" />
-              Đã sở hữu
+              Owned
             </Link>
           ) : isInCart ? (
             <button
               type="button"
               onClick={() => setCartDrawerOpen(true)}
-              className="inline-flex h-8 items-center gap-1 rounded-[var(--radius-xs)] border border-[var(--accent)] bg-[var(--accent-tint)] px-2.5 text-xs font-semibold text-[var(--accent)]"
+              className="inline-flex h-8 items-center gap-1 rounded-[var(--radius-xs)] border border-[var(--border-strong)] bg-[var(--accent-tint)] px-2.5 text-xs font-semibold text-[var(--accent-text)]"
             >
               <Check className="h-3.5 w-3.5" />
-              Trong giỏ
+              In Cart
             </button>
           ) : (
             <button
               type="button"
               onClick={() => void addToCart(asset.assetId)}
-              aria-label={`Thêm ${asset.title} vào giỏ hàng`}
-              className="inline-flex h-8 items-center gap-1 rounded-[var(--radius-xs)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
+              aria-label={`Add ${asset.title} to cart`}
+              className="inline-flex h-8 items-center gap-1 rounded-[var(--radius-xs)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-on-accent)]"
             >
               <ShoppingCart className="h-3.5 w-3.5" />
-              Thêm
+              Add
             </button>
           )}
         </div>

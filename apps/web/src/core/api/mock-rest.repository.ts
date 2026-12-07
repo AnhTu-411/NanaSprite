@@ -365,7 +365,7 @@ export class MockRestRepository implements MarketplaceRepository {
       !artistProfile.isAcceptingCommissions
     ) {
       throw new Error(
-        "BR12-1: Artist hiện không mở nhận đơn Commission hoặc chưa được xác minh.",
+        "BR12-1: This artist is either not verified or not currently accepting commissions.",
       );
     }
     const now = new Date().toISOString();
@@ -452,20 +452,20 @@ export class MockRestRepository implements MarketplaceRepository {
     const code = dto.code.trim().toUpperCase();
     const voucher = this.state.vouchers.find((v) => v.code.toUpperCase() === code);
     if (!voucher) {
-      return { valid: false, discountAmount: 0, reason: "Mã Voucher không tồn tại." };
+      return { valid: false, discountAmount: 0, reason: "Voucher code not found." };
     }
     const now = Date.now();
     if (!voucher.isActive || now > Date.parse(voucher.validTo)) {
-      return { valid: false, discountAmount: 0, reason: "Mã Voucher đã hết hạn hoặc bị vô hiệu hóa." };
+      return { valid: false, discountAmount: 0, reason: "This voucher has expired or been disabled." };
     }
     if (voucher.usedCount >= voucher.maxUses) {
-      return { valid: false, discountAmount: 0, reason: "Mã Voucher đã hết lượt sử dụng." };
+      return { valid: false, discountAmount: 0, reason: "This voucher has reached its redemption limit." };
     }
     if (dto.subtotal < voucher.minOrderValue) {
       return {
         valid: false,
         discountAmount: 0,
-        reason: `Đơn hàng tối thiểu $${voucher.minOrderValue.toFixed(2)} để áp dụng mã này.`,
+        reason: `Minimum order of $${voucher.minOrderValue.toFixed(2)} required for this code.`,
       };
     }
     if (
@@ -486,7 +486,7 @@ export class MockRestRepository implements MarketplaceRepository {
         return {
           valid: false,
           discountAmount: 0,
-          reason: `Mã chỉ áp dụng cho danh mục: ${names.join(", ")}.`,
+          reason: `This code applies only to: ${names.join(", ")}.`,
         };
       }
     }
@@ -498,7 +498,7 @@ export class MockRestRepository implements MarketplaceRepository {
       return {
         valid: false,
         discountAmount: 0,
-        reason: `Mã chỉ áp dụng cho cổng thanh toán ${voucher.scopeTargets.join(", ")}.`,
+        reason: `This code applies only to ${voucher.scopeTargets.join(", ")} payments.`,
       };
     }
     const discountAmount =

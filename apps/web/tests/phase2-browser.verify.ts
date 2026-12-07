@@ -300,11 +300,11 @@ async function main() {
 
       // Click Add to Cart
       const clickedAdd = await cdp!.eval<boolean>(`(() => {
-        const btn = [...document.querySelectorAll("button")].find(b => b.innerText.includes("Thêm vào giỏ hàng"));
+        const btn = [...document.querySelectorAll("button")].find(b => b.innerText.includes("Add to Cart"));
         if (btn) { btn.click(); return true; }
         return false;
       })()`);
-      assert.equal(clickedAdd, true, "Could not find 'Thêm vào giỏ hàng' button");
+      assert.equal(clickedAdd, true, "Could not find 'Add to Cart' button");
       await sleep(400);
 
       // Navigate to Checkout
@@ -317,7 +317,7 @@ async function main() {
       })()`);
       await sleep(400);
 
-      const hasStripeDiscount = await cdp!.eval<boolean>('document.body.innerText.includes("Giảm giá (STRIPE15)")');
+      const hasStripeDiscount = await cdp!.eval<boolean>('document.body.innerText.includes("Discount (STRIPE15)")');
       assert.equal(hasStripeDiscount, true, "STRIPE15 did not apply on Stripe checkout");
 
       // EDGE CASE TEST: Switch payment method to PayPal! STRIPE15 MUST be invalidated/cleared!
@@ -327,7 +327,7 @@ async function main() {
       })()`);
       await sleep(400);
 
-      const stillHasStripeDiscount = await cdp!.eval<boolean>('document.body.innerText.includes("Giảm giá (STRIPE15)")');
+      const stillHasStripeDiscount = await cdp!.eval<boolean>('document.body.innerText.includes("Discount (STRIPE15)")');
       assert.equal(
         stillHasStripeDiscount,
         false,
@@ -342,12 +342,12 @@ async function main() {
       await sleep(300);
 
       await cdp!.eval(`(() => {
-        const btn = [...document.querySelectorAll('button[type="submit"]')].find(b => b.innerText.includes("Xác nhận thanh toán"));
+        const btn = [...document.querySelectorAll('button[type="submit"]')].find(b => b.innerText.includes("Confirm Payment"));
         btn?.click();
       })()`);
       await sleep(600);
 
-      const invoiceOk = await cdp!.eval<boolean>('document.body.innerText.includes("INV-NS-2026-") && document.body.innerText.includes("Thanh toán hoàn tất")');
+      const invoiceOk = await cdp!.eval<boolean>('document.body.innerText.includes("INV-NS-2026-") && document.body.innerText.includes("Payment Complete")');
       assert.equal(invoiceOk, true, "Order completion & auto invoice INV-NS-2026-... did not render");
     });
 
@@ -355,7 +355,7 @@ async function main() {
     await runTest("P2-07", "Auth Register rejects weak password per BR01-1", async () => {
       await goto("/auth", 1440, 900);
       await cdp!.eval(`(() => {
-        const tab = [...document.querySelectorAll("button")].find(b => b.innerText.trim() === "Đăng ký");
+        const tab = [...document.querySelectorAll("button")].find(b => b.innerText.trim() === "Create Account");
         tab?.click();
       })()`);
       await sleep(250);
@@ -380,21 +380,71 @@ async function main() {
     // P2-08: Demo Role Switcher toggles Guest and Buyer cleanly
     await runTest("P2-08", "Demo Role Switcher switches Buyer -> Guest -> Buyer in UI", async () => {
       await goto("/", 1440, 900);
-      await cdp!.eval('document.querySelector(\'button[aria-label*="Role Switcher"], button[aria-label*="chuyển đổi vai trò"]\')?.click()');
+      await cdp!.eval('document.querySelector(\'button[aria-label*="Role Switcher"]\')?.click()');
       await sleep(250);
       await cdp!.eval(`(() => {
-        const btn = [...document.querySelectorAll("button")].find(b => b.innerText.includes("Khách vãng lai"));
+        const btn = [...document.querySelectorAll("button")].find(b => b.innerText.includes("ACT-01"));
         btn?.click();
       })()`);
       await sleep(300);
-      const isGuestHeader = await cdp!.eval<boolean>('document.querySelector("header")?.innerText.includes("Đăng nhập") || false');
-      assert.equal(isGuestHeader, true, "Header did not switch to Guest 'Đăng nhập' button");
+      const isGuestHeader = await cdp!.eval<boolean>('document.querySelector("header")?.innerText.includes("Sign In") || false');
+      assert.equal(isGuestHeader, true, "Header did not switch to Guest 'Sign In' button");
       // Switch back to Buyer
       await cdp!.eval(`(() => {
         const btn = [...document.querySelectorAll("button")].find(b => b.innerText.includes("ACT-02"));
         btn?.click();
       })()`);
       await sleep(300);
+    });
+
+    // P2-09: Pure English localization check across all 8 routes
+    await runTest("P2-09", "Pure English UI: <html lang='en'> and zero Vietnamese diacritics across all 8 routes", async () => {
+      const viHits: string[] = [];
+      for (const r of routes) {
+        await goto(r, 1440, 900);
+        const res = await cdp!.eval<{ lang: string; matches: string[] }>(`(() => {
+          const text = document.body.innerText;
+          const m = text.match(/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]+/g) || [];
+          return { lang: document.documentElement.lang, matches: m.slice(0, 5) };
+        })()`);
+        assert.equal(res.lang, "en", `Route ${r} html lang was '${res.lang}', expected 'en'`);
+        if (res.matches.length > 0) viHits.push(`${r}: ${res.matches.join(", ")}`);
+      }
+      assert.equal(viHits.length, 0, `Vietnamese characters found on rendered pages: ${viHits.join(" | ")}`);
+    });
+
+    // P2-10: Honey Palette, Rubik/Figtree Typography & Pixel Mascot Logo check
+    await runTest("P2-10", "Honey palette tokens (#242039/#F19B55/#FFC86A/#FFF0CB), Rubik/Figtree fonts, and pixel logo render", async () => {
+      await goto("/", 1440, 900);
+      const check = await cdp!.eval<{
+        ink: string;
+        accent: string;
+        honey: string;
+        cream: string;
+        h1Font: string;
+        bodyFont: string;
+        hasPixelLogo: boolean;
+      }>(`(() => {
+        const cs = getComputedStyle(document.documentElement);
+        const h1 = document.querySelector("h1");
+        const headerSvgs = document.querySelectorAll('header svg[shape-rendering="crispEdges"]');
+        return {
+          ink: cs.getPropertyValue("--brand-ink").trim().toLowerCase(),
+          accent: cs.getPropertyValue("--accent").trim().toLowerCase(),
+          honey: cs.getPropertyValue("--brand-honey").trim().toLowerCase(),
+          cream: cs.getPropertyValue("--brand-cream").trim().toLowerCase(),
+          h1Font: h1 ? getComputedStyle(h1).fontFamily : "",
+          bodyFont: getComputedStyle(document.body).fontFamily,
+          hasPixelLogo: headerSvgs.length >= 2,
+        };
+      })()`);
+      assert.equal(check.ink, "#242039", `Expected --brand-ink #242039, got ${check.ink}`);
+      assert.equal(check.accent, "#f19b55", `Expected --accent #f19b55, got ${check.accent}`);
+      assert.equal(check.honey, "#ffc86a", `Expected --brand-honey #ffc86a, got ${check.honey}`);
+      assert.equal(check.cream, "#fff0cb", `Expected --brand-cream #fff0cb, got ${check.cream}`);
+      assert.match(check.h1Font, /Rubik/i, `Expected Rubik on h1, got ${check.h1Font}`);
+      assert.match(check.bodyFont, /Figtree/i, `Expected Figtree on body, got ${check.bodyFont}`);
+      assert.equal(check.hasPixelLogo, true, "Pixel-art mascot and wordmark SVGs missing in header");
     });
   } finally {
     cdp?.close();

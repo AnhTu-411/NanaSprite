@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Figtree, IBM_Plex_Mono, Rubik } from "next/font/google";
 import { AppShell } from "@/components/layout/AppShell";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin", "vietnamese"],
+const figtree = Figtree({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin", "vietnamese"],
+const rubik = Rubik({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
   variable: "--font-display",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   variable: "--font-mono",
   display: "swap",
 });
@@ -24,7 +27,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "NanaSprite — Game Asset Marketplace & Artist Commissions",
   description:
-    "Discover curated 3D models, 2D sprites, VFX, audio, tools and custom game art commissions for Unity, Unreal Engine and Godot developers.",
+    "Curated 3D models, 2D sprites, VFX, audio packs, tools, and escrow-backed game art commissions for Unity, Unreal Engine, and Godot developers.",
 };
 
 export default function RootLayout({
@@ -34,9 +37,9 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="vi"
+      lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${figtree.variable} ${rubik.variable} ${ibmPlexMono.variable}`}
     >
       <body>
         <AppShell>{children}</AppShell>

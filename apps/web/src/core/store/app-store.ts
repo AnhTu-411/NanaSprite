@@ -157,16 +157,16 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     if (!currentUser) {
       pushToast({
         tone: "info",
-        title: "Cần đăng nhập để thêm vào giỏ hàng",
-        detail: "Chuyển vai trò sang Buyer hoặc đăng nhập tại /auth.",
+        title: "Sign in to add items to your cart",
+        detail: "Switch to Buyer or sign in at /auth.",
       });
       return;
     }
     if (libraryAssetIds.includes(assetId)) {
       pushToast({
         tone: "info",
-        title: "Bạn đã sở hữu Asset này",
-        detail: "Asset đã nằm sẵn trong Thư viện cá nhân (BR15-1).",
+        title: "Already in your library",
+        detail: "You already own this asset (BR15-1).",
       });
       return;
     }
@@ -175,8 +175,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     if (asset && asset.artistId === currentUser.userId) {
       pushToast({
         tone: "error",
-        title: "Không thể tự mua Asset của chính mình",
-        detail: "Quy tắc nghiệp vụ BR15-1.",
+        title: "You cannot buy your own asset",
+        detail: "Blocked by business rule BR15-1.",
       });
       return;
     }
@@ -184,7 +184,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     set({ cartItems, cartDrawerOpen: true });
     pushToast({
       tone: "success",
-      title: "Đã thêm vào giỏ hàng",
+      title: "Added to cart",
       detail: asset?.title,
     });
   },
@@ -226,8 +226,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     if (!currentUser) {
       pushToast({
         tone: "info",
-        title: "Đăng nhập để lưu Wishlist",
-        detail: "Khách vãng lai chỉ xem thông tin công khai (BR11-1).",
+        title: "Sign in to save to Wishlist",
+        detail: "Guests can browse public listings only (BR11-1).",
       });
       return;
     }
@@ -236,7 +236,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     set({ wishlistAssetIds: wishlist.map((w) => w.assetId) });
     pushToast({
       tone: "info",
-      title: added ? "Đã lưu vào Wishlist" : "Đã gỡ khỏi Wishlist",
+      title: added ? "Saved to Wishlist" : "Removed from Wishlist",
     });
   },
 
@@ -258,8 +258,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     await get().switchDemoRole("Buyer");
     get().pushToast({
       tone: "success",
-      title: "Đã khôi phục dữ liệu mẫu",
-      detail: "Toàn bộ giỏ hàng, đơn hàng và trạng thái kiểm duyệt đã đặt lại.",
+      title: "Demo data restored",
+      detail: "Cart, orders, reviews, and moderation state have been reset.",
     });
   },
 }));

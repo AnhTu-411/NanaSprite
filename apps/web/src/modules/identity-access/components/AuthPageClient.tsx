@@ -28,19 +28,19 @@ export function AuthPageClient() {
     if (mode === "register") {
       if (!PASSWORD_RULE.test(password)) {
         setError(
-          "BR01-1: Mật khẩu tối thiểu 8 ký tự gồm chữ hoa, chữ thường và chữ số.",
+          "BR01-1: Password must be at least 8 characters with uppercase, lowercase, and a number.",
         );
         return;
       }
       if (username.trim().length < 3 || fullName.trim().length < 2) {
-        setError("Vui lòng nhập đầy đủ tên hiển thị và tên đăng nhập (>= 3 ký tự).");
+        setError("Please enter your full name and a username (at least 3 characters).");
         return;
       }
       await switchDemoRole("Buyer");
       pushToast({
         tone: "success",
-        title: "Đăng ký & xác thực email thành công (UC-01)",
-        detail: `Chào mừng ${fullName.trim()} gia nhập NanaSprite với vai trò Buyer.`,
+        title: "Account created & verified",
+        detail: `Welcome ${fullName.trim()} — signed in as Buyer.`,
       });
       router.push("/");
       return;
@@ -49,14 +49,13 @@ export function AuthPageClient() {
     if (mode === "forgot") {
       pushToast({
         tone: "info",
-        title: "Đã gửi mã OTP khôi phục mật khẩu (UC-02)",
-        detail: `Kiểm tra hộp thư ${email} (hiệu lực 15 phút theo BR01-2).`,
+        title: "Password reset OTP sent",
+        detail: `Check ${email} — code expires in 15 minutes (BR01-2).`,
       });
       setMode("login");
       return;
     }
 
-    // Login: map demo email to role or default Buyer
     const lower = email.toLowerCase();
     const targetRole: UserRole = lower.includes("superadmin")
       ? "SuperAdmin"
@@ -69,7 +68,7 @@ export function AuthPageClient() {
     await switchDemoRole(targetRole);
     pushToast({
       tone: "success",
-      title: `Đăng nhập thành công (${targetRole})`,
+      title: `Signed in as ${targetRole}`,
     });
     router.push("/");
   }
@@ -78,7 +77,7 @@ export function AuthPageClient() {
     await switchDemoRole(target);
     pushToast({
       tone: "success",
-      title: `Đã đăng nhập phiên Demo: ${target}`,
+      title: `Switched demo session to ${target}`,
     });
     router.push("/");
   }
@@ -91,9 +90,9 @@ export function AuthPageClient() {
           <div className="flex gap-2 border-b border-[var(--border-subtle)] pb-4">
             {(
               [
-                { id: "login", label: "Đăng nhập", icon: LogIn },
-                { id: "register", label: "Đăng ký", icon: UserPlus },
-                { id: "forgot", label: "Quên mật khẩu", icon: KeyRound },
+                { id: "login", label: "Sign In", icon: LogIn },
+                { id: "register", label: "Create Account", icon: UserPlus },
+                { id: "forgot", label: "Reset Password", icon: KeyRound },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -108,7 +107,7 @@ export function AuthPageClient() {
                   }}
                   className={`inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-xs font-semibold transition-colors ${
                     active
-                      ? "bg-[var(--accent)] text-white"
+                      ? "bg-[var(--accent)] text-[var(--ink-on-accent)]"
                       : "text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]"
                   }`}
                 >
@@ -119,36 +118,36 @@ export function AuthPageClient() {
             })}
           </div>
 
-          <h1 className="mt-5 font-[family-name:var(--font-display)] text-2xl font-bold">
+          <h1 className="mt-5 text-2xl font-bold">
             {mode === "login"
-              ? "Đăng nhập NanaSprite"
+              ? "Sign in to NanaSprite"
               : mode === "register"
-                ? "Tạo tài khoản mới (UC-01)"
-                : "Khôi phục mật khẩu (UC-02)"}
+                ? "Create your NanaSprite account"
+                : "Recover your password"}
           </h1>
 
           <form onSubmit={(e) => void handleSubmit(e)} className="mt-5 space-y-4">
             {mode === "register" && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold">Tên hiển thị</label>
+                  <label className="block text-xs font-semibold">Full name</label>
                   <input
                     type="text"
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Nguyễn Minh Quân"
+                    placeholder="Alex Mercer"
                     className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold">Tên đăng nhập</label>
+                  <label className="block text-xs font-semibold">Username</label>
                   <input
                     type="text"
                     required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="minhquan_dev"
+                    placeholder="alexmercer_dev"
                     className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-sm"
                   />
                 </div>
@@ -156,7 +155,7 @@ export function AuthPageClient() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold">Email</label>
+              <label className="block text-xs font-semibold">Email address</label>
               <input
                 type="email"
                 required
@@ -168,7 +167,7 @@ export function AuthPageClient() {
 
             {mode !== "forgot" && (
               <div>
-                <label className="block text-xs font-semibold">Mật khẩu</label>
+                <label className="block text-xs font-semibold">Password</label>
                 <input
                   type="password"
                   required
@@ -178,7 +177,8 @@ export function AuthPageClient() {
                 />
                 {mode === "register" && (
                   <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
-                    BR01-1: Tối thiểu 8 ký tự gồm chữ hoa, chữ thường và chữ số.
+                    BR01-1: Minimum 8 characters including uppercase, lowercase,
+                    and a number.
                   </p>
                 )}
               </div>
@@ -192,20 +192,20 @@ export function AuthPageClient() {
 
             <button
               type="submit"
-              className="flex h-11 w-full items-center justify-center rounded-[var(--radius-sm)] bg-[var(--accent)] text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+              className="ns-btn-primary flex h-11 w-full items-center justify-center rounded-[var(--radius-sm)] text-sm font-semibold"
             >
               {mode === "login"
-                ? "Đăng nhập"
+                ? "Sign In"
                 : mode === "register"
-                  ? "Đăng ký & Gửi email xác nhận"
-                  : "Gửi mã OTP khôi phục"}
+                  ? "Create Account & Verify Email"
+                  : "Send Recovery Code"}
             </button>
           </form>
 
           {mode !== "forgot" && (
             <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
               <p className="text-center text-xs text-[var(--ink-muted)]">
-                Hoặc tiếp tục nhanh qua OAuth bên thứ ba (UC-01 / UC-02)
+                Or continue with third-party OAuth
               </p>
               <div className="mt-3 grid grid-cols-2 gap-2.5">
                 <button
@@ -227,20 +227,18 @@ export function AuthPageClient() {
           )}
         </section>
 
-        {/* Right: Quick BTL 5-Role Switcher Card */}
+        {/* Right: Quick Demo Role Switcher Card */}
         <aside className="ns-card flex flex-col justify-between p-6 lg:col-span-5">
           <div>
-            <div className="flex items-center gap-2 text-[var(--accent)]">
+            <div className="flex items-center gap-2 text-[var(--accent-text)]">
               <ShieldCheck className="h-5 w-5" />
               <span className="text-xs font-bold uppercase tracking-wider">
-                Phân quyền 5 Actor (RBAC)
+                Role-Based Demo Access
               </span>
             </div>
-            <h2 className="mt-2 text-lg font-bold">
-              Đăng nhập nhanh tài khoản Demo BTL
-            </h2>
+            <h2 className="mt-2 text-lg font-bold">Instant Role Accounts</h2>
             <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              Phiên hiện tại:{" "}
+              Active session:{" "}
               <strong className="text-[var(--ink-primary)]">
                 {currentUser ? `${currentUser.fullName} (${role})` : "Guest (ACT-01)"}
               </strong>
@@ -251,23 +249,23 @@ export function AuthPageClient() {
                 [
                   {
                     role: "Buyer",
-                    name: "Nguyễn Minh Quân",
-                    desc: "ACT-02 · Mua Asset, Wishlist, Library, Đặt Commission",
+                    name: "Alex Mercer",
+                    desc: "ACT-02 · Buy assets, manage library, wishlist & commissions",
                   },
                   {
                     role: "Artist",
-                    name: "Trần Linh Chi (RedFox)",
-                    desc: "ACT-03 · Đăng Asset, Snapshots, Nhận Commission, Rút tiền",
+                    name: "Chloe Lin (RedFox)",
+                    desc: "ACT-03 · Publish assets, snapshots, commissions & payouts",
                   },
                   {
                     role: "Admin",
-                    name: "Phạm Hoàng Nam",
-                    desc: "ACT-04 · Kiểm duyệt Asset, Duyệt Artist, Voucher, Khiếu nại",
+                    name: "Marcus Hale",
+                    desc: "ACT-04 · Moderate assets, approve artists, vouchers & disputes",
                   },
                   {
                     role: "SuperAdmin",
-                    name: "Lê Thảo Vy",
-                    desc: "ACT-05 · Quản lý Admin, Danh mục, Tham số & Doanh thu sàn",
+                    name: "Elena Sato",
+                    desc: "ACT-05 · Manage staff, categories, platform config & revenue",
                   },
                 ] as const
               ).map((acc) => (
@@ -275,13 +273,13 @@ export function AuthPageClient() {
                   key={acc.role}
                   type="button"
                   onClick={() => void quickDemoLogin(acc.role)}
-                  className="flex w-full flex-col rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 text-left transition-colors hover:border-[var(--accent)]"
+                  className="flex w-full flex-col rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 text-left transition-colors hover:border-[var(--border-focus)]"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-[var(--ink-primary)]">
                       {acc.name}
                     </span>
-                    <span className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
+                    <span className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
                       {acc.role}
                     </span>
                   </div>
@@ -299,7 +297,7 @@ export function AuthPageClient() {
               onClick={() => void switchDemoRole("Guest")}
               className="mt-5 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--sale)] hover:bg-[var(--sale-tint)]"
             >
-              Đăng xuất về trạng thái Guest (ACT-01)
+              Sign Out to Guest Mode (ACT-01)
             </button>
           )}
         </aside>

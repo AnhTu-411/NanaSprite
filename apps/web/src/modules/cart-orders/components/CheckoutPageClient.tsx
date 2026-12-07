@@ -13,7 +13,7 @@ import {
 import type { Invoice, Order, PaymentMethod } from "@nanasprite/shared";
 import { mockRepository } from "@/core/api/mock-rest.repository";
 import { useAppStore } from "@/core/store/app-store";
-import { formatDateVi, formatUsd, getFinalPrice } from "@/core/utils/format";
+import { formatDate, formatUsd, getFinalPrice } from "@/core/utils/format";
 
 export function CheckoutPageClient() {
   const { currentUser, cartItems, refreshUserData, pushToast } = useAppStore();
@@ -64,7 +64,7 @@ export function CheckoutPageClient() {
     });
     if (!res.valid || !res.voucher) {
       setAppliedVoucher(null);
-      setVoucherError(res.reason ?? "Mã Voucher không hợp lệ.");
+      setVoucherError(res.reason ?? "Invalid voucher code.");
       return;
     }
     setAppliedVoucher({
@@ -74,8 +74,8 @@ export function CheckoutPageClient() {
     if (!overridePaymentMethod) {
       pushToast({
         tone: "success",
-        title: `Đã áp dụng mã ${res.voucher.code}`,
-        detail: `Giảm $${res.discountAmount.toFixed(2)} vào đơn hàng.`,
+        title: `Applied voucher ${res.voucher.code}`,
+        detail: `Saved $${res.discountAmount.toFixed(2)} on this order.`,
       });
     }
   }
@@ -103,13 +103,13 @@ export function CheckoutPageClient() {
       setCompleted(result);
       pushToast({
         tone: "success",
-        title: "Thanh toán thành công (UC-17)",
-        detail: `Hóa đơn ${result.invoice.invoiceNumber} đã được phát hành tự động.`,
+        title: "Payment successful",
+        detail: `Invoice ${result.invoice.invoiceNumber} has been issued automatically.`,
       });
     } catch (err) {
       pushToast({
         tone: "error",
-        title: "Thanh toán thất bại",
+        title: "Checkout failed",
         detail: (err as Error).message,
       });
     } finally {
@@ -124,40 +124,40 @@ export function CheckoutPageClient() {
           <div className="flex items-center gap-3 text-[var(--success)]">
             <CheckCircle2 className="h-7 w-7 shrink-0" />
             <div>
-              <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--ink-primary)]">
-                Thanh toán hoàn tất
+              <h1 className="text-2xl font-bold text-[var(--ink-primary)]">
+                Payment Complete
               </h1>
               <p className="text-sm text-[var(--ink-secondary)]">
-                Toàn bộ Asset đã được mở khóa quyền tải xuống vĩnh viễn trong Thư viện.
+                Your assets are now permanently unlocked for download in your library.
               </p>
             </div>
           </div>
 
           <div className="mt-6 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 text-sm">
             <div className="flex items-center gap-2 font-semibold text-[var(--ink-primary)]">
-              <FileText className="h-4 w-4 text-[var(--accent)]" />
-              Hóa đơn điện tử tự động (UC-22)
+              <FileText className="h-4 w-4 text-[var(--accent-text)]" />
+              Electronic Invoice Receipt
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
               <div>
-                <dt className="text-[var(--ink-muted)]">Mã hóa đơn</dt>
+                <dt className="text-[var(--ink-muted)]">Invoice number</dt>
                 <dd className="font-mono-num font-bold">
                   {completed.invoice.invoiceNumber}
                 </dd>
               </div>
               <div>
-                <dt className="text-[var(--ink-muted)]">Ngày phát hành</dt>
+                <dt className="text-[var(--ink-muted)]">Issued date</dt>
                 <dd className="font-mono-num font-medium">
-                  {formatDateVi(completed.invoice.issuedAt)}
+                  {formatDate(completed.invoice.issuedAt)}
                 </dd>
               </div>
               <div>
-                <dt className="text-[var(--ink-muted)]">Cổng thanh toán</dt>
+                <dt className="text-[var(--ink-muted)]">Payment gateway</dt>
                 <dd className="font-medium">{completed.order.paymentMethod}</dd>
               </div>
               <div>
-                <dt className="text-[var(--ink-muted)]">Tổng thực trả</dt>
-                <dd className="font-mono-num font-bold text-[var(--accent)]">
+                <dt className="text-[var(--ink-muted)]">Amount paid</dt>
+                <dd className="font-mono-num font-bold text-[var(--accent-text)]">
                   {formatUsd(completed.order.totalAmount)}
                 </dd>
               </div>
@@ -178,9 +178,9 @@ export function CheckoutPageClient() {
                 </div>
                 <Link
                   href={`/assets/${item.assetId}`}
-                  className="text-xs font-semibold text-[var(--accent)] hover:underline"
+                  className="text-xs font-semibold text-[var(--accent-text)] hover:underline"
                 >
-                  Tải ngay →
+                  Download →
                 </Link>
               </li>
             ))}
@@ -189,15 +189,15 @@ export function CheckoutPageClient() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/assets"
-              className="inline-flex h-10 items-center rounded-[var(--radius-sm)] bg-[var(--accent)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+              className="ns-btn-primary inline-flex h-10 items-center rounded-[var(--radius-sm)] px-5 text-sm font-semibold"
             >
-              Tiếp tục khám phá Assets
+              Continue Browsing
             </Link>
             <Link
               href="/"
-              className="inline-flex h-10 items-center rounded-[var(--radius-sm)] border border-[var(--border-strong)] px-4 text-sm font-semibold"
+              className="inline-flex h-10 items-center rounded-[var(--radius-sm)] border border-[var(--border-strong)] px-4 text-sm font-semibold hover:bg-[var(--bg-subtle)]"
             >
-              Về trang chủ
+              Back to Home
             </Link>
           </div>
         </div>
@@ -208,17 +208,17 @@ export function CheckoutPageClient() {
   if (!currentUser || buylist.length === 0) {
     return (
       <main className="ns-wrap py-16 text-center">
-        <h1 className="text-2xl font-bold">Thanh toán đơn hàng (UC-16)</h1>
+        <h1 className="text-2xl font-bold">Order Checkout</h1>
         <p className="mt-2 text-sm text-[var(--ink-secondary)]">
           {!currentUser
-            ? "Vui lòng đăng nhập tài khoản Buyer hoặc Artist để thanh toán."
-            : "Chưa có Asset nào được chọn trong Buylist."}
+            ? "Sign in with a Buyer or Artist account to complete checkout."
+            : "No assets are currently selected in your buylist."}
         </p>
         <Link
           href={currentUser ? "/assets" : "/auth"}
-          className="mt-5 inline-flex h-10 items-center rounded-[var(--radius-sm)] bg-[var(--accent)] px-4 text-sm font-semibold text-white"
+          className="ns-btn-primary mt-5 inline-flex h-10 items-center rounded-[var(--radius-sm)] px-4 text-sm font-semibold"
         >
-          {currentUser ? "Chọn thêm Assets" : "Đăng nhập ngay"}
+          {currentUser ? "Browse Assets" : "Sign In"}
         </Link>
       </main>
     );
@@ -227,12 +227,10 @@ export function CheckoutPageClient() {
   return (
     <main className="ns-wrap py-8">
       <div className="border-b border-[var(--border-subtle)] pb-5">
-        <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold sm:text-3xl">
-          Kiểm tra đơn hàng &amp; Thanh toán
-        </h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">Review &amp; Checkout</h1>
         <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-          Hỗ trợ mã giảm giá Voucher (BR16-1), khóa chống gửi trùng Idempotency-Key và
-          xuất hóa đơn tự động.
+          Validate promo codes, choose a payment gateway, and receive an instant
+          electronic invoice with idempotency protection.
         </p>
       </div>
 
@@ -244,7 +242,7 @@ export function CheckoutPageClient() {
         <div className="space-y-6 lg:col-span-7">
           <section className="ns-card p-5">
             <h2 className="text-base font-bold">
-              Danh sách Asset trong đơn ({buylist.length})
+              Order Items ({buylist.length})
             </h2>
             <ul className="mt-3 divide-y divide-[var(--border-subtle)]">
               {buylist.map((asset) => (
@@ -276,10 +274,10 @@ export function CheckoutPageClient() {
           </section>
 
           <section className="ns-card p-5">
-            <h2 className="text-base font-bold">Phương thức thanh toán (ACT-06)</h2>
+            <h2 className="text-base font-bold">Payment Method</h2>
             <p className="mt-1 text-xs text-[var(--ink-muted)]">
-              Hệ thống không lưu số thẻ đầy đủ hay mã CVV — giao dịch xử lý qua cổng
-              trung gian (BR17-2).
+              Card numbers and CVV codes are never stored on NanaSprite — all
+              charges are tokenized through the payment gateway (BR17-2).
             </p>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -288,13 +286,13 @@ export function CheckoutPageClient() {
                 onClick={() => void handlePaymentMethodChange("Stripe")}
                 className={`flex items-center gap-3 rounded-[var(--radius-sm)] border p-3.5 text-left transition-colors ${
                   paymentMethod === "Stripe"
-                    ? "border-[var(--accent)] bg-[var(--accent-tint)]"
+                    ? "border-[var(--border-focus)] bg-[var(--accent-tint)]"
                     : "border-[var(--border-subtle)] hover:bg-[var(--bg-subtle)]"
                 }`}
               >
-                <CreditCard className="h-5 w-5 text-[var(--accent)]" />
+                <CreditCard className="h-5 w-5 text-[var(--accent-text)]" />
                 <div>
-                  <p className="text-sm font-bold">Stripe (Thẻ quốc tế)</p>
+                  <p className="text-sm font-bold">Stripe (Card)</p>
                   <p className="text-xs text-[var(--ink-secondary)]">
                     Visa / Mastercard · 3D Secure
                   </p>
@@ -306,15 +304,15 @@ export function CheckoutPageClient() {
                 onClick={() => void handlePaymentMethodChange("PayPal")}
                 className={`flex items-center gap-3 rounded-[var(--radius-sm)] border p-3.5 text-left transition-colors ${
                   paymentMethod === "PayPal"
-                    ? "border-[var(--accent)] bg-[var(--accent-tint)]"
+                    ? "border-[var(--border-focus)] bg-[var(--accent-tint)]"
                     : "border-[var(--border-subtle)] hover:bg-[var(--bg-subtle)]"
                 }`}
               >
-                <Wallet className="h-5 w-5 text-[var(--accent)]" />
+                <Wallet className="h-5 w-5 text-[var(--accent-text)]" />
                 <div>
                   <p className="text-sm font-bold">PayPal Express</p>
                   <p className="text-xs text-[var(--ink-secondary)]">
-                    Xác thực trực tiếp qua ví PayPal
+                    Direct PayPal wallet checkout
                   </p>
                 </div>
               </button>
@@ -325,8 +323,8 @@ export function CheckoutPageClient() {
         {/* Right 5 cols: Voucher + Total */}
         <aside className="ns-card p-5 lg:sticky lg:top-24 lg:col-span-5">
           <h2 className="flex items-center gap-2 text-base font-bold">
-            <Tag className="h-4 w-4 text-[var(--accent)]" />
-            Mã giảm giá Voucher (UC-21)
+            <Tag className="h-4 w-4 text-[var(--accent-text)]" />
+            Voucher Code
           </h2>
 
           <div className="mt-3 flex gap-2">
@@ -334,15 +332,15 @@ export function CheckoutPageClient() {
               type="text"
               value={voucherCode}
               onChange={(e) => setVoucherCode(e.target.value)}
-              placeholder="Nhập mã (VD: NANA20)"
+              placeholder="Enter code (e.g. NANA20)"
               className="font-mono-num h-10 flex-1 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-sm uppercase"
             />
             <button
               type="button"
               onClick={() => void applyVoucher()}
-              className="h-10 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 text-xs font-semibold hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="h-10 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 text-xs font-semibold hover:border-[var(--border-focus)] hover:text-[var(--accent-text)]"
             >
-              Áp dụng
+              Apply
             </button>
           </div>
 
@@ -359,7 +357,7 @@ export function CheckoutPageClient() {
                 key={v.voucherId}
                 type="button"
                 onClick={() => void applyVoucher(v.code)}
-                className="font-mono-num rounded-[4px] border border-dashed border-[var(--accent)]/60 bg-[var(--accent-tint)] px-2 py-1 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
+                className="font-mono-num rounded-[4px] border border-dashed border-[var(--border-strong)] bg-[var(--accent-tint)] px-2 py-1 text-[11px] font-semibold text-[var(--accent-text)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-on-accent)]"
               >
                 {v.code}
               </button>
@@ -368,19 +366,19 @@ export function CheckoutPageClient() {
 
           <dl className="mt-5 space-y-2.5 border-t border-[var(--border-subtle)] pt-4 text-sm">
             <div className="flex justify-between">
-              <dt className="text-[var(--ink-secondary)]">Tạm tính</dt>
+              <dt className="text-[var(--ink-secondary)]">Subtotal</dt>
               <dd className="font-mono-num font-medium">{formatUsd(subtotal)}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-[var(--ink-secondary)]">
-                Giảm giá {appliedVoucher ? `(${appliedVoucher.code})` : ""}
+                Discount {appliedVoucher ? `(${appliedVoucher.code})` : ""}
               </dt>
               <dd className="font-mono-num font-semibold text-[var(--success)]">
                 -${discount.toFixed(2)}
               </dd>
             </div>
             <div className="flex justify-between border-t border-[var(--border-subtle)] pt-3 text-base">
-              <dt className="font-bold">Tổng thanh toán</dt>
+              <dt className="font-bold">Total Due</dt>
               <dd className="font-mono-num text-xl font-bold text-[var(--ink-primary)]">
                 {formatUsd(total)}
               </dd>
@@ -390,12 +388,12 @@ export function CheckoutPageClient() {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] bg-[var(--accent)] text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+            className="ns-btn-primary mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-sm)] text-sm font-semibold disabled:opacity-50"
           >
             <Lock className="h-4 w-4" />
             {submitting
-              ? "Đang xác thực giao dịch..."
-              : `Xác nhận thanh toán ${formatUsd(total)}`}
+              ? "Authorizing payment..."
+              : `Confirm Payment ${formatUsd(total)}`}
           </button>
         </aside>
       </form>

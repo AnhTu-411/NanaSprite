@@ -1,9 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { RotateCcw, Shield, SlidersHorizontal, X } from "lucide-react";
 import type { UserRole } from "@nanasprite/shared";
 import { useAppStore } from "@/core/store/app-store";
+
+const WORKSPACE_SHORTCUTS = [
+  { href: "/account", label: "Buyer" },
+  { href: "/studio", label: "Studio" },
+  { href: "/admin", label: "Admin" },
+  { href: "/admin/system", label: "System" },
+] as const;
 
 const DEMO_ROLES: Array<{ role: UserRole; label: string; hint: string }> = [
   { role: "Guest", label: "Guest", hint: "Visitor (ACT-01)" },
@@ -65,10 +73,28 @@ export function DemoRoleSwitcher() {
             })}
           </div>
 
+          <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5">
+            <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Workspaces
+            </p>
+            <div className="grid grid-cols-4 gap-1">
+              {WORKSPACE_SHORTCUTS.map((ws) => (
+                <Link
+                  key={ws.href}
+                  href={ws.href}
+                  onClick={() => setOpen(false)}
+                  className="flex h-7 items-center justify-center rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[11px] font-semibold text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--accent-tint)] hover:text-[var(--accent-text)]"
+                >
+                  {ws.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
           <button
             type="button"
             onClick={() => resetDemo()}
-            className="mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+            className="mt-2.5 flex h-8 w-full items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset Demo Data

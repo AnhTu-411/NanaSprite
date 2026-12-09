@@ -83,7 +83,7 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/auth"
+                  href="/account?tab=apply-artist"
                   className="transition-colors hover:text-[#FFF0CB]"
                 >
                   Become a Verified Artist

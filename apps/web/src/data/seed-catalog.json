@@ -30,7 +30,7 @@
     {
       "userId": "usr_buyer_demo",
       "email": "buyer@nanasprite.example",
-      "username": "minhquan_dev",
+      "username": "alex_mercer",
       "fullName": "Alex Mercer",
       "role": "Buyer",
       "avatarUrl": null,
@@ -46,7 +46,7 @@
     {
       "userId": "usr_artist_demo",
       "email": "artist@nanasprite.example",
-      "username": "linhchi_art",
+      "username": "chloe_redfox",
       "fullName": "Chloe Lin",
       "role": "Artist",
       "avatarUrl": null,
@@ -63,7 +63,7 @@
     {
       "userId": "usr_admin_demo",
       "email": "admin@nanasprite.example",
-      "username": "hoangnam_mod",
+      "username": "marcus_hale",
       "fullName": "Marcus Hale",
       "role": "Admin",
       "avatarUrl": null,
@@ -77,7 +77,7 @@
     {
       "userId": "usr_superadmin_demo",
       "email": "superadmin@nanasprite.example",
-      "username": "thaovy_ops",
+      "username": "elena_sato",
       "fullName": "Elena Sato",
       "role": "SuperAdmin",
       "avatarUrl": null,
@@ -162,8 +162,8 @@
     },
     {
       "userId": "usr_buyer_applicant",
-      "email": "duyanh.3d@nanasprite.example",
-      "username": "duyanh_sculpt",
+      "email": "devon.park@nanasprite.example",
+      "username": "devon_sculpt",
       "fullName": "Devon Park",
       "role": "Buyer",
       "avatarUrl": null,
@@ -180,7 +180,7 @@
       "artistId": "usr_artist_demo",
       "studioName": "RedFox Game Art",
       "specialty": "3D Stylized Environments & 2D RPG Sprites",
-      "portfolioUrl": "https://nanasprite.example/portfolio/linhchi",
+      "portfolioUrl": "https://nanasprite.example/portfolio/chloe-redfox",
       "payoutInfo": "Stripe Express •••• 4242",
       "legalInfo": "Verified Individual Creator (VN)",
       "taxInfo": "MST ••••••891",

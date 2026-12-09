@@ -12,6 +12,7 @@ Nhật ký kiểm thử tự động và theo dõi lỗi theo từng Phase. Mọ
 | **Phase 1** | Seed Zod Schema, 126 Local Media Files, 22-Table FK Integrity, Business Rules | 8/10 PASS | `BUG-002`, `BUG-003` | **10/10 PASS** | `pnpm test:unit` |
 | **Phase 2** | ESLint, Production Build, 8-Route Browser E2E, Responsive (`1440/768/390`), 3D GLB, Audio, Checkout | 7/8 E2E + 1 lint warning + 3 UI defects | `BUG-004`, `BUG-005`, `UI-001`–`UI-003` | **10/10 PASS** | `pnpm lint && pnpm build && pnpm test:e2e` |
 | **Phase 2.5 (Rebrand & EN)** | Honey Palette (`#242039/#FFC86A/#F19B55/#FFF0CB`), Pixel Mascot Logo + Favicon, `Rubik`/`Figtree`/`IBM Plex Mono`, 100% English UI & Seed, Anti-Slop Pass | 2 localization leaks + lazy image blanks | `BUG-006`, `UI-004` | **10/10 E2E + 11/11 Unit PASS** | `pnpm lint; pnpm typecheck; pnpm test:unit; pnpm --filter @nanasprite/web build; pnpm test:e2e` |
+| **Phase 3 (5-Role Workspaces & 35 UCs)** | 4 Role Workspaces (`/account`, `/studio`, `/admin`, `/admin/system`), RBAC Guards, Commission Escrow FSM, Invoice PDF, Recharts Analytics, CSV Export, 12 Business-Rule Unit Tests + 7 Headless E2E + 9 Visual Screenshots | 4 unit fails + TS2353 toast prop + 2 UI polish items | `BUG-007`–`BUG-009`, `UI-005`–`UI-006` | **23/23 Unit + 17/17 E2E PASS (14/14 routes built)** | `pnpm lint; pnpm typecheck; pnpm test:unit; pnpm --filter @nanasprite/web build; pnpm test:e2e; pnpm test:e2e:phase3` |
 
 ---
 
@@ -78,6 +79,44 @@ Nhật ký kiểm thử tự động và theo dõi lỗi theo từng Phase. Mọ
 * **Cách sửa:** Chuyển sang `decoding="async"` (bỏ `loading="lazy"`) để ảnh cục bộ hiển thị tức thì không nhấp nháy khung trống; chụp lại toàn bộ ảnh Light/Dark/Browse xác nhận 100% ảnh hiện sắc nét.
 * **Trạng thái xác nhận:** **FIXED & VERIFIED** (`home-honey-light-1440.png`, `home-honey-dark-1440.png`, `assets-honey-1440.png`).
 
+### `BUG-007` — Sai tên thuộc tính thực thể `AdminLog` ở Super Admin Audit Log (Phase 3)
+* **Thời điểm phát hiện:** 2026-12-08 (`P3-05` & rà soát `SuperAdminConsoleClient.tsx`)
+* **Mức độ:** High (gây lỗi biên dịch TypeScript và không lọc/hiển thị được nhật ký quản trị UC-32)
+* **Triệu chứng:** `SuperAdminConsoleClient.tsx` truy cập `log.action`, `log.targetEntity`, `log.adminId`, trong khi schema chuẩn `AdminLog` định nghĩa `log.actionType`, `log.targetTable`, `log.actorId`.
+* **Nguyên nhân gốc:** Viết lệch tên trường so với `packages/shared/src/entities.ts`.
+* **Cách sửa:** Đồng bộ lại toàn bộ sang `log.actionType`, `log.targetTable`, `log.actorId` ở `SuperAdminConsoleClient.tsx` và `phase3-unit.verify.ts`.
+* **Trạng thái xác nhận:** **FIXED & VERIFIED** (`P3-05 PASS`, `P3-E2E-04 PASS`, `pnpm typecheck` 3/3 PASS).
+
+### `BUG-008` — `applyForArtist()` thiếu kiểm tra định dạng URL `http(s)://` cho Portfolio (Phase 3)
+* **Thời điểm phát hiện:** 2026-12-08 (`P3-02 FAIL`)
+* **Mức độ:** Medium (vi phạm ràng buộc đầu vào `BR04-1`)
+* **Triệu chứng:** Hàm `MockRestRepository.applyForArtist()` chỉ kiểm tra `portfolioUrl` khác rỗng, vẫn chấp nhận chuỗi không phải URL hợp lệ (`"not-a-url"`).
+* **Nguyên nhân gốc:** Thiếu regex kiểm tra giao thức `http://` hoặc `https://` kèm tên miền.
+* **Cách sửa:** Bổ sung kiểm tra `/^https?:\/\/.+\..+/i` trong `apps/web/src/core/api/mock-rest.repository.ts`, ném lỗi chuẩn `BR04-1`.
+* **Trạng thái xác nhận:** **FIXED & VERIFIED** (`P3-02 PASS`).
+
+### `BUG-009` — Truyền sai trường `description` thay vì `detail` vào `pushToast()` (Phase 3)
+* **Thời điểm phát hiện:** 2026-12-08 (`pnpm typecheck` — lỗi `TS2353`)
+* **Mức độ:** Medium (chặn production build)
+* **Triệu chứng:** `AdminConsoleClient.tsx` và `SuperAdminConsoleClient.tsx` truyền khóa `description` vào `pushToast()`, nhưng interface `ToastMessage` trong `app-store.ts` định nghĩa `detail?: string`.
+* **Nguyên nhân gốc:** Khác tên thuộc tính thông báo phụ giữa store và 2 component mới.
+* **Cách sửa:** Đổi toàn bộ `description:` trong lời gọi `pushToast()` sang `detail:` ở cả 2 file.
+* **Trạng thái xác nhận:** **FIXED & VERIFIED** (`pnpm typecheck` 3/3 PASS, `next build` 14/14 routes PASS).
+
+### `UI-005` — Số liệu tài chính lớn thiếu dấu phẩy hàng nghìn và hiển thị `"FREE"` cho phí `$0` (Phase 3)
+* **Thời điểm phát hiện:** 2026-12-08 (kiểm định trực quan ảnh `p3-system-revenue-1440.png` & `p3-admin-finance-1440.png`)
+* **Mức độ:** Medium (giảm độ dễ đọc bảng số liệu tài chính của Artist, Admin, Super Admin)
+* **Triệu chứng:** Các KPI doanh thu hiển thị `$625859.28`, `$75103.12`, `$4280.50` không có dấu phẩy hàng nghìn; khoản phí `$0` ở giao dịch rút tiền bị `formatUsd(0)` định dạng thành `"FREE"`.
+* **Nguyên nhân gốc:** `formatUsd()` dùng `toFixed(2)` thuần và dùng chung cho cả giá bán sản phẩm (`0 -> FREE`) lẫn sổ cái tài chính.
+* **Cách sửa:** Tách hàm `formatCurrency()` trong `apps/web/src/core/utils/format.ts` dùng `toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })` (giữ `$0.00` cho sổ cái) và cập nhật `formatUsd()` tái sử dụng `formatCurrency()`; đồng thời chuyển thanh cột Recharts phụ sang `fill="var(--ink-primary)"` để tự thích ứng tương phản sáng/tối ở cả Light & Dark mode.
+* **Trạng thái xác nhận:** **FIXED & VERIFIED** (`p3-system-revenue-1440.png` hiển thị `$625,859.28` / `$75,103.12`, `p3-studio-revenue-dark-1440.png` hiển thị cột kem ấm `#FFF0CB` + cam mật `#F19B55` rõ nét).
+
+### `UI-006` — Username mẫu cũ (`@minhquan_dev`, `@linhchi_art`, `@hoangnam_mod`, `@thaovy_ops`) chưa khớp tên hiển thị tiếng Anh (Phase 3)
+* **Thời điểm phát hiện:** 2026-12-08 (kiểm định trực quan ảnh 4 workspace)
+* **Mức độ:** Low (tính nhất quán thương hiệu tiếng Anh)
+* **Cách sửa:** Cập nhật 5 `@username` mẫu trong `seed-catalog.json` thành `@alex_mercer`, `@chloe_redfox`, `@marcus_hale`, `@elena_sato`, `@devon_sculpt` (`devon.park@nanasprite.example`).
+* **Trạng thái xác nhận:** **FIXED & VERIFIED** (`p3-account-light-1440.png`, `p3-system-revenue-1440.png`).
+
 ### Các nâng cấp Anti-Slop, Thương hiệu & Typography hoàn thiện ở Phase 2.5
 * **Bảng màu Honey ("Mật ong"):** Thay toàn bộ màu xanh cobalt SaaS mặc định (`#1668E3`) bằng hệ màu thương hiệu `#242039` (Deep Ink), `#FFC86A` (Honey Gold), `#F19B55` (Tangerine Amber), `#FFF0CB` (Warm Cream) trên nền kem ấm `#FFFBF2` (Light) và Midnight Arcade `#1A172B`/`#242039` (Dark), đảm bảo tương phản AA/AAA (`--ink-on-accent: #242039`, `--accent-text: #A94F12`).
 * **Logo Pixel-Perfect & Favicon:** Trích xuất chính xác ma trận pixel `14×13` của linh vật và `138×20` của chữ `NanaSprite` thành SVG `crispEdges` (`BrandMark.tsx`) thích ứng mượt cả Light & Dark mode, kèm favicon `apps/web/src/app/icon.svg` và lưu bản gốc `apps/web/public/brand/nanasprite-logo-dark.png`.
@@ -135,3 +174,38 @@ Nhật ký kiểm thử tự động và theo dõi lỗi theo từng Phase. Mọ
 | `P2-08` | `DemoRoleSwitcher` chuyển đổi mượt giữa `Buyer → Guest → Buyer` | PASS |
 | `P2-09` | Kiểm định 100% thuần tiếng Anh: `<html lang="en">` và `0` dấu tiếng Việt trên toàn bộ 8 route | PASS |
 | `P2-10` | Xác nhận bảng màu Honey (`#242039/#F19B55/#FFC86A/#FFF0CB`), font `Rubik` + `Figtree` và SVG logo pixel `crispEdges` trên Header/Footer | PASS |
+
+### Phase 3 — Business Rules Unit Suite (`apps/web/tests/phase3-unit.verify.ts`)
+| ID | Nội dung kiểm thử | Kết quả |
+| :---: | :--- | :---: |
+| `P3-01` | `BR03-1` + `BR01-1`: Chặn trùng `@username` & mật khẩu yếu khi cập nhật hồ sơ / đổi mật khẩu | PASS |
+| `P3-02` | `BR04-1/2` + `UC-31`: Chặn URL portfolio không hợp lệ (`BUG-008`), chặn nộp trùng đơn Pending, duyệt nâng vai trò `Buyer -> Artist` | PASS |
+| `P3-03` | `BR05-2` + `BR06-2`: Chặn bán Asset chưa duyệt; ẩn Asset đã bán vẫn giữ nguyên bản quyền trong Library của Buyer | PASS |
+| `P3-04` | `BR07-1/2`: Phiên bản Snapshot tăng dần semver (`0.9.0` bị chặn, `9.9.0` hợp lệ); cấm xóa bản mặc định & bản đã có người mua | PASS |
+| `P3-05` | `BR08-2`: Từ chối Asset bắt buộc ghi lý do ≥ 5 ký tự và ghi `REJECT_ASSET` vào `AdminLog` (`BUG-007`) | PASS |
+| `P3-06` | `BR09-1`: Chặn tải Asset không sở hữu; tải hợp lệ tăng `downloadCount`, lưu phiên bản và cấp Presigned URL | PASS |
+| `P3-07` | **Commission Escrow FSM (`UC-12 → UC-14`, `BR13-1`, `BR14-1`):** `Requested -> AwaitingDeposit -> InProgress (+Invoice Deposit) -> DemoSubmitted -> Revision (chặn vượt hạn mức BR14-1) -> Delivered -> Completed (+Invoice Final & cộng doanh thu Net Artist)` + mở Dispute tạo Report | PASS |
+| `P3-08` | `BR18-2` + `BR19-1`: Chặn rút tiền dưới mức tối thiểu `$50`; chặn giải ngân khi Artist có giao dịch `Frozen/Suspicious`; giải ngân thành công khi gỡ cờ | PASS |
+| `P3-09` | `BR20-2`: Cấm xóa Voucher đã có lượt dùng (`usedCount > 0`), cho phép xóa Voucher mới chưa dùng | PASS |
+| `P3-10` | `UC-23` + `BR23-1`: Hoàn tiền tự động tạo giao dịch `Refund`, cập nhật `Order -> Refunded` và đồng bộ `Invoice -> Refunded` nhưng giữ nguyên các dòng hàng gốc | PASS |
+| `P3-11` | `BR27-1` + `UC-28` + `UC-30`: Chặn trả lời đánh giá không phải Asset mình, ghim phản hồi, ẩn đánh giá vi phạm & xử lý ticket Report | PASS |
+| `P3-12` | `BR31-1` + `BR32-1` + `BR33-2` + `BR34-2`: Chặn Admin khóa Admin/SuperAdmin; bảo vệ SuperAdmin cuối cùng; cấm xóa Danh mục còn Asset; bắt buộc còn ≥ 1 cổng thanh toán | PASS |
+
+### Phase 3 — Headless Chrome E2E (`apps/web/tests/phase3-browser.verify.ts`)
+| ID | Nội dung kiểm thử | Kết quả |
+| :---: | :--- | :---: |
+| `P3-E2E-01` | `/account` (Buyer): Tải snapshot từ Owned Library & mở Modal Hóa đơn thuế điện tử (`INV-NS-2026-*`, nút Print/PDF) | PASS |
+| `P3-E2E-02` | `/studio` (Artist): RBAC Guard chặn Buyer → bấm 1 chạm sang Artist → dựng biểu đồ Recharts Doanh thu & Rating | PASS |
+| `P3-E2E-03` | `/admin` (Admin): RBAC Guard chặn Artist → chuyển sang Admin → duyệt thật 1 Asset chờ kiểm duyệt (`3 -> 2`) & duyệt đủ 5 tab nghiệp vụ | PASS |
+| `P3-E2E-04` | `/admin/system` (SuperAdmin): RBAC Guard → Audit Log bất biến ghi nhận ngay `APPROVE_ASSET` → kiểm tra Platform Config (`BR34-1`) & biểu đồ GMV/Phí sàn | PASS |
+| `P3-E2E-05` | Điều hướng theo vai trò trên `SiteHeader` dropdown & 4 phím tắt workspace trên `DemoRoleSwitcher` | PASS |
+| `P3-E2E-06` | Không tràn ngang (`scrollWidth <= innerWidth`) trên 4 route × 3 kích thước (`1440/768/390`) + 100% thuần tiếng Anh (`<html lang="en">`, 0 ký tự có dấu) | PASS |
+| `P3-E2E-07` | 0 lỗi console, 0 ngoại lệ JS, 0 lỗi HTTP 4xx/5xx xuyên suốt toàn bộ phiên E2E Phase 3 | PASS |
+
+### Bảng chấm điểm Kiểm định Trực quan & Anti-Slop (Mốc hoàn thiện BTL cuối Phase 3)
+| Màn hình kiểm định | Bố cục & Khoảng trắng | Tương phản Honey Light/Dark | Tính đặc thù nghiệp vụ (Zero Slop) | Khả năng thao tác & Responsive | Điểm tổng |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Buyer Workspace (`/account`) | 9.0 | 9.2 | 9.0 | 9.0 | **9.1 / 10** |
+| Artist Studio (`/studio` — Assets & Revenue Dark/Light) | 9.0 | 9.3 | 9.2 | 8.8 | **9.1 / 10** |
+| Admin Operations Console (`/admin`) | 8.8 | 9.0 | 9.2 | 8.8 | **9.0 / 10** |
+| Super Admin System Console (`/admin/system`) | 9.0 | 9.2 | 9.3 | 8.9 | **9.1 / 10** |

@@ -7,9 +7,17 @@ export function getFinalPrice(
   return Number((asset.price * (1 - asset.discountPercent / 100)).toFixed(2));
 }
 
+export function formatCurrency(amount: number): string {
+  const safe = Number.isFinite(amount) ? amount : 0;
+  return `$${safe.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
 export function formatUsd(amount: number): string {
   if (amount <= 0) return "FREE";
-  return `$${amount.toFixed(2)}`;
+  return formatCurrency(amount);
 }
 
 export function formatBytes(bytes: number): string {

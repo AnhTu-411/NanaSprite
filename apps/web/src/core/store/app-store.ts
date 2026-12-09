@@ -46,6 +46,7 @@ interface AppStoreState {
   clearCart: () => void;
   toggleWishlist: (assetId: string) => Promise<void>;
   refreshUserData: () => Promise<void>;
+  bumpRevision: () => void;
   pushToast: (toast: Omit<ToastMessage, "id">) => void;
   dismissToast: (id: string) => void;
   resetDemo: () => Promise<void>;
@@ -137,18 +138,24 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       set({ cartItems: [], wishlistAssetIds: [], libraryAssetIds: [] });
       return;
     }
-    const [cartItems, wishlist, library] = await Promise.all([
+    const [cartItems, wishlist, library, users] = await Promise.all([
       mockRepository.getCart(user.userId),
       mockRepository.getWishlist(user.userId),
       mockRepository.getLibrary(user.userId),
+      mockRepository.getUsers(),
     ]);
+    const freshUser = users.find((u) => u.userId === user.userId) ?? user;
     set((s) => ({
+      currentUser: freshUser,
+      role: freshUser.role,
       cartItems,
       wishlistAssetIds: wishlist.map((w) => w.assetId),
       libraryAssetIds: library.map((l) => l.assetId),
       revision: s.revision + 1,
     }));
   },
+
+  bumpRevision: () => set((s) => ({ revision: s.revision + 1 })),
 
   setCartDrawerOpen: (open) => set({ cartDrawerOpen: open }),
 

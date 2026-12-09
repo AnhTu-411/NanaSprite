@@ -12,8 +12,10 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
-    "test:unit": "tsx apps/web/tests/phase0-1.verify.ts",
-    "test:e2e": "tsx apps/web/tests/phase2-browser.verify.ts"
+    "test:unit": "tsx apps/web/tests/phase0-1.verify.ts && tsx apps/web/tests/phase3-unit.verify.ts",
+    "test:unit:phase3": "tsx apps/web/tests/phase3-unit.verify.ts",
+    "test:e2e": "tsx apps/web/tests/phase2-browser.verify.ts",
+    "test:e2e:phase3": "tsx apps/web/tests/phase3-browser.verify.ts"
   },
   "devDependencies": {
     "tsx": "^4.23.15",

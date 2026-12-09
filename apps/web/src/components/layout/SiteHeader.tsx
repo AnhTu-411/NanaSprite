@@ -44,7 +44,57 @@ export function SiteHeader() {
   const [searchFocused, setSearchFocused] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [catsOpen, setCatsOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const searchWrapRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  const primaryWorkspace = useMemo(() => {
+    switch (role) {
+      case "Artist":
+        return { href: "/studio", label: "Artist Studio" };
+      case "Admin":
+        return { href: "/admin", label: "Admin Console" };
+      case "SuperAdmin":
+        return { href: "/admin/system", label: "System Console" };
+      case "Buyer":
+        return { href: "/account", label: "My Account" };
+      default:
+        return { href: "/auth", label: "Sign In" };
+    }
+  }, [role]);
+
+  const roleWorkspaceLinks = useMemo(() => {
+    const links: Array<{ href: string; label: string; hint: string }> = [];
+    if (role !== "Guest") {
+      links.push({
+        href: "/account",
+        label: "Buyer Account & Library",
+        hint: "Owned assets, wishlist, invoices",
+      });
+    }
+    if (role === "Artist" || role === "Admin" || role === "SuperAdmin") {
+      links.push({
+        href: "/studio",
+        label: "Artist Studio",
+        hint: "Uploads, snapshots, payouts",
+      });
+    }
+    if (role === "Admin" || role === "SuperAdmin") {
+      links.push({
+        href: "/admin",
+        label: "Admin Operations",
+        hint: "Moderation, vouchers, refunds",
+      });
+    }
+    if (role === "SuperAdmin") {
+      links.push({
+        href: "/admin/system",
+        label: "Super Admin System",
+        hint: "Staff, audit logs, config",
+      });
+    }
+    return links;
+  }, [role]);
 
   const snapshot = mockRepository.getSnapshot();
   const approvedAssets = useMemo(
@@ -74,6 +124,12 @@ export function SiteHeader() {
         !searchWrapRef.current.contains(e.target as Node)
       ) {
         setSearchFocused(false);
+      }
+      if (
+        userMenuRef.current &&
+        !userMenuRef.current.contains(e.target as Node)
+      ) {
+        setUserMenuOpen(false);
       }
     }
     document.addEventListener("mousedown", onDocClick);
@@ -281,7 +337,7 @@ export function SiteHeader() {
           </button>
 
           <Link
-            href="/assets?sort=rating"
+            href={currentUser ? "/account?tab=wishlist" : "/auth"}
             aria-label={`Wishlist (${wishlistAssetIds.length})`}
             title="Wishlist"
             className="relative inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
@@ -309,16 +365,63 @@ export function SiteHeader() {
           </button>
 
           {currentUser ? (
-            <Link
-              href="/auth"
-              className="hidden h-9 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)] sm:inline-flex"
-            >
-              <UserIcon className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-              <span className="max-w-[110px] truncate">{currentUser.fullName}</span>
-              <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ink-secondary)]">
-                {role}
-              </span>
-            </Link>
+            <div ref={userMenuRef} className="relative hidden sm:block">
+              <button
+                type="button"
+                onClick={() => setUserMenuOpen((v) => !v)}
+                aria-expanded={userMenuOpen}
+                aria-label="Open workspace menu"
+                className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
+              >
+                <UserIcon className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                <span className="max-w-[110px] truncate">
+                  {currentUser.fullName}
+                </span>
+                <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ink-secondary)]">
+                  {role}
+                </span>
+                <ChevronDown className="h-3 w-3 text-[var(--ink-muted)]" />
+              </button>
+
+              {userMenuOpen && (
+                <div className="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-2 shadow-[var(--shadow-popover)]">
+                  <div className="border-b border-[var(--border-subtle)] px-2.5 pb-2 pt-1">
+                    <p className="truncate text-xs font-bold text-[var(--ink-primary)]">
+                      {currentUser.fullName}
+                    </p>
+                    <p className="truncate text-[11px] text-[var(--ink-muted)]">
+                      {currentUser.email}
+                    </p>
+                  </div>
+                  <div className="mt-1.5 space-y-0.5">
+                    {roleWorkspaceLinks.map((ws) => (
+                      <Link
+                        key={ws.href}
+                        href={ws.href}
+                        onClick={() => setUserMenuOpen(false)}
+                        className="block rounded-[var(--radius-xs)] px-2.5 py-2 transition-colors hover:bg-[var(--bg-subtle)]"
+                      >
+                        <p className="text-xs font-semibold text-[var(--ink-primary)]">
+                          {ws.label}
+                        </p>
+                        <p className="text-[11px] text-[var(--ink-muted)]">
+                          {ws.hint}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="mt-1.5 border-t border-[var(--border-subtle)] pt-1.5">
+                    <Link
+                      href="/auth"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="block rounded-[var(--radius-xs)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+                    >
+                      Switch Account / Sign Out
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
           ) : (
             <Link
               href="/auth"
@@ -388,11 +491,11 @@ export function SiteHeader() {
               Cart ({cartItems.length})
             </Link>
             <Link
-              href="/auth"
+              href={primaryWorkspace.href}
               onClick={() => setMobileMenuOpen(false)}
               className="ns-btn-primary flex h-11 flex-1 items-center justify-center rounded-[var(--radius-sm)] text-sm font-semibold"
             >
-              {currentUser ? role : "Sign In"}
+              {primaryWorkspace.label}
             </Link>
           </div>
         </div>

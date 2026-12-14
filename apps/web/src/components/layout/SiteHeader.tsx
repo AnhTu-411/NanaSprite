@@ -269,7 +269,7 @@ export function SiteHeader() {
               value={query}
               onFocus={() => setSearchFocused(true)}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search 3D, 2D sprites, VFX, SFX, Unity/Godot..."
+              placeholder="Search for assets"
               aria-label="Search game assets"
               className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--border-focus)] focus:bg-[var(--bg-elevated)] focus:outline-none"
             />
@@ -452,7 +452,7 @@ export function SiteHeader() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search 3D, 2D, VFX, Audio..."
+              placeholder="Search for assets"
               className="h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] pl-9 pr-3 text-sm"
             />
           </form>

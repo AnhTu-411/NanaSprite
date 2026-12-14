@@ -427,7 +427,8 @@ async function main() {
       }>(`(() => {
         const cs = getComputedStyle(document.documentElement);
         const h1 = document.querySelector("h1");
-        const headerSvgs = document.querySelectorAll('header svg[shape-rendering="crispEdges"]');
+        const mascotImg = document.querySelector('header img[src="/brand/nanasprite-mascot.png"]');
+        const wordmarkSvg = document.querySelector('header svg[shape-rendering="crispEdges"]');
         return {
           ink: cs.getPropertyValue("--brand-ink").trim().toLowerCase(),
           accent: cs.getPropertyValue("--accent").trim().toLowerCase(),
@@ -435,7 +436,7 @@ async function main() {
           cream: cs.getPropertyValue("--brand-cream").trim().toLowerCase(),
           h1Font: h1 ? getComputedStyle(h1).fontFamily : "",
           bodyFont: getComputedStyle(document.body).fontFamily,
-          hasPixelLogo: headerSvgs.length >= 2,
+          hasPixelLogo: Boolean(mascotImg && mascotImg.complete && mascotImg.naturalWidth > 0 && wordmarkSvg),
         };
       })()`);
       assert.equal(check.ink, "#242039", `Expected --brand-ink #242039, got ${check.ink}`);

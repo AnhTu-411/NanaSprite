@@ -1,306 +1,5 @@
-// Wordmark pixel grids: '#' = filled pixel, '.' = empty space.
-// Edit any letter's rows or `gapAfter` (spacing to next letter) freely;
-// viewBox width and height adjust automatically.
-interface WordmarkLetter {
-  label: string;
-  gapAfter: number;
-  grid: readonly string[];
-}
-
-const WORDMARK_LETTERS: readonly WordmarkLetter[] = [
-  {
-    label: "N",
-    gapAfter: 2,
-    grid: [
-      "###.....####",
-      "###.....####",
-      "###.....####",
-      "####....####",
-      "#####...####",
-      "######..####",
-      "#######.####",
-      "############",
-      "############",
-      "####.#######",
-      "####..######",
-      "####...#####",
-      "####....####",
-      "####.....###",
-      "####.....###",
-      "####.....###",
-      "............",
-      "............",
-      "............",
-      "............",
-    ],
-  },
-  {
-    label: "a (1)",
-    gapAfter: 2,
-    grid: [
-      "..............",
-      "..............",
-      "..............",
-      "..............",
-      "..########....",
-      "..########....",
-      "############..",
-      "###......###..",
-      "###......###..",
-      "###......###..",
-      "###......###..",
-      "###......###..",
-      "##############",
-      "##############",
-      "..########.###",
-      "..########.###",
-      "..............",
-      "..............",
-      "..............",
-      "..............",
-    ],
-  },
-  {
-    label: "n",
-    gapAfter: 3,
-    grid: [
-      "............",
-      "............",
-      "............",
-      "............",
-      "##########..",
-      "##########..",
-      "############",
-      "###......###",
-      "###......###",
-      "###......###",
-      "###......###",
-      "###......###",
-      "###......###",
-      "###......###",
-      "###......###",
-      "###......###",
-      "............",
-      "............",
-      "............",
-      "............",
-    ],
-  },
-  {
-    label: "a (2)",
-    gapAfter: 3,
-    grid: [
-      "..............",
-      "..............",
-      "..............",
-      "..............",
-      "..########....",
-      "..########....",
-      "############..",
-      "###......###..",
-      "###......###..",
-      "###......###..",
-      "###......###..",
-      "###......###..",
-      "##############",
-      "##############",
-      "..########.###",
-      "..########.###",
-      "..............",
-      "..............",
-      "..............",
-      "..............",
-    ],
-  },
-  {
-    label: "S",
-    gapAfter: 3,
-    grid: [
-      "..#######..",
-      "..#######..",
-      "###########",
-      "###.....###",
-      "###.....###",
-      "###........",
-      "#########..",
-      "..#######..",
-      "..#########",
-      "........###",
-      "###.....###",
-      "###.....###",
-      "###########",
-      "###########",
-      "..#######..",
-      "..#######..",
-      "...........",
-      "...........",
-      "...........",
-      "...........",
-    ],
-  },
-  {
-    label: "p",
-    gapAfter: 3,
-    grid: [
-      "............",
-      "............",
-      "............",
-      "............",
-      "..########..",
-      "..########..",
-      "############",
-      "####.....###",
-      "####.....###",
-      "####.....###",
-      "####.....###",
-      "####.....###",
-      "############",
-      "############",
-      "##########..",
-      "###.........",
-      "###.........",
-      "###.........",
-      "###.........",
-      "###.........",
-    ],
-  },
-  {
-    label: "r",
-    gapAfter: 3,
-    grid: [
-      "............",
-      "............",
-      "............",
-      "............",
-      "..########..",
-      "..########..",
-      "############",
-      "###......###",
-      "###......###",
-      "###......###",
-      "###.........",
-      "###.........",
-      "###.........",
-      "###.........",
-      "###.........",
-      "###.........",
-      "............",
-      "............",
-      "............",
-      "............",
-    ],
-  },
-  {
-    label: "i",
-    gapAfter: 2,
-    grid: [
-      "###",
-      "###",
-      "###",
-      "...",
-      "###",
-      "###",
-      "###",
-      "###",
-      "###",
-      "###",
-      "###",
-      "###",
-      "###",
-      "###",
-      "###",
-      "###",
-      "...",
-      "...",
-      "...",
-      "...",
-    ],
-  },
-  {
-    label: "t",
-    gapAfter: 3,
-    grid: [
-      "..###.........",
-      "..###.........",
-      "..###.........",
-      "..###.........",
-      "############..",
-      "############..",
-      "############..",
-      "..###.........",
-      "..###.........",
-      "..###.........",
-      "..###......###",
-      "..###......###",
-      "..############",
-      "..############",
-      "....########..",
-      "....########..",
-      "..............",
-      "..............",
-      "..............",
-      "..............",
-    ],
-  },
-  {
-    label: "e",
-    gapAfter: 0,
-    grid: [
-      "...........",
-      "...........",
-      "...........",
-      "...#####...",
-      ".#########.",
-      ".##########",
-      "###.....###",
-      "###.....###",
-      "###########",
-      "###########",
-      "##########.",
-      "###........",
-      "###......##",
-      "###########",
-      "###########",
-      "..########.",
-      "...........",
-      "...........",
-      "...........",
-      "...........",
-    ],
-  },
-];
-
-const WORDMARK_RECTS: Array<{ x: number; y: number; w: number }> = [];
-let wordmarkCursorX = 0;
-let wordmarkHeight = 0;
-
-for (const letter of WORDMARK_LETTERS) {
-  const letterWidth = Math.max(0, ...letter.grid.map((r) => r.length));
-  if (letter.grid.length > wordmarkHeight) {
-    wordmarkHeight = letter.grid.length;
-  }
-
-  letter.grid.forEach((row, y) => {
-    let x = 0;
-    while (x < row.length) {
-      if (row[x] === "#") {
-        let end = x + 1;
-        while (end < row.length && row[end] === "#") {
-          end++;
-        }
-        WORDMARK_RECTS.push({ x: wordmarkCursorX + x, y, w: end - x });
-        x = end;
-      } else {
-        x++;
-      }
-    }
-  });
-
-  wordmarkCursorX += letterWidth + letter.gapAfter;
-}
-
-const WORDMARK_WIDTH = wordmarkCursorX;
-const WORDMARK_HEIGHT = wordmarkHeight;
+const WORDMARK_PATH =
+  "M0 0h2v1h-2zM5 0h2v1h-2zM33 0h5v1h-5zM58 0h2v1h-2zM65 0h2v1h-2zM0 1h3v1h-3zM5 1h2v1h-2zM32 1h2v1h-2zM37 1h2v1h-2zM65 1h2v1h-2zM0 2h4v1h-4zM5 2h2v1h-2zM9 2h5v1h-5zM16 2h6v1h-6zM25 2h5v1h-5zM32 2h2v1h-2zM40 2h6v1h-6zM49 2h2v1h-2zM52 2h3v1h-3zM57 2h3v1h-3zM63 2h6v1h-6zM71 2h5v1h-5zM0 3h2v1h-2zM3 3h4v1h-4zM13 3h2v1h-2zM16 3h2v1h-2zM21 3h2v1h-2zM29 3h2v1h-2zM33 3h5v1h-5zM40 3h2v1h-2zM45 3h2v1h-2zM49 3h3v1h-3zM58 3h2v1h-2zM65 3h2v1h-2zM70 3h2v1h-2zM75 3h2v1h-2zM0 4h2v1h-2zM4 4h3v1h-3zM9 4h6v1h-6zM16 4h2v1h-2zM21 4h2v1h-2zM25 4h6v1h-6zM37 4h2v1h-2zM40 4h2v1h-2zM45 4h2v1h-2zM49 4h2v1h-2zM58 4h2v1h-2zM65 4h2v1h-2zM70 4h7v1h-7zM0 5h2v1h-2zM5 5h2v1h-2zM8 5h2v1h-2zM13 5h2v1h-2zM16 5h2v1h-2zM21 5h2v1h-2zM24 5h2v1h-2zM29 5h2v1h-2zM32 5h2v1h-2zM37 5h2v1h-2zM40 5h6v1h-6zM49 5h2v1h-2zM58 5h2v1h-2zM65 5h2v1h-2zM70 5h2v1h-2zM0 6h2v1h-2zM5 6h2v1h-2zM9 6h6v1h-6zM16 6h2v1h-2zM21 6h2v1h-2zM25 6h6v1h-6zM33 6h5v1h-5zM40 6h2v1h-2zM49 6h2v1h-2zM56 6h6v1h-6zM65 6h2v1h-2zM71 6h5v1h-5zM40 7h2v1h-2z";
 
 export function BrandMark({ className = "h-12 w-12" }: { className?: string }) {
   return (
@@ -315,22 +14,20 @@ export function BrandMark({ className = "h-12 w-12" }: { className?: string }) {
 }
 
 export function BrandWordmark({
-  className = "h-5 w-auto",
+  className = "h-4 w-auto",
 }: {
   className?: string;
 }) {
   return (
     <svg
-      viewBox={`0 0 ${WORDMARK_WIDTH} ${WORDMARK_HEIGHT}`}
+      viewBox="0 0 77 8"
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
       shapeRendering="crispEdges"
       className={className}
       aria-hidden="true"
     >
-      {WORDMARK_RECTS.map((rect, idx) => (
-        <rect key={idx} x={rect.x} y={rect.y} width={rect.w} height={1} />
-      ))}
+      <path d={WORDMARK_PATH} />
     </svg>
   );
 }
@@ -349,13 +46,13 @@ export function BrandLogo({
       />
       <span className="flex flex-col">
         <BrandWordmark
-          className={`${showTagline ? "h-[22px]" : "h-[20px]"} w-auto ${
+          className={`${showTagline ? "h-[18px]" : "h-[16px]"} w-auto ${
             inverted ? "text-[#FFF0CB]" : "text-[var(--ink-primary)]"
           }`}
         />
         {showTagline && (
           <span
-            className={`font-mono-num mt-1 text-[9px] font-medium uppercase tracking-[0.22em] ${
+            className={`font-mono-num mt-1.5 text-[9px] font-medium uppercase tracking-[0.22em] ${
               inverted ? "text-[#FFC86A]" : "text-[var(--accent-text)]"
             }`}
           >

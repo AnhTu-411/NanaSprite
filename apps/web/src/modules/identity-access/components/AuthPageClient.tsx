@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { KeyRound, LogIn, ShieldCheck, UserPlus } from "lucide-react";
+import { KeyRound, LogIn, UserPlus } from "lucide-react";
 import type { UserRole } from "@nanasprite/shared";
 import { useAppStore } from "@/core/store/app-store";
 
@@ -33,7 +33,9 @@ export function AuthPageClient() {
         return;
       }
       if (username.trim().length < 3 || fullName.trim().length < 2) {
-        setError("Please enter your full name and a username (at least 3 characters).");
+        setError(
+          "Please enter your full name and a username (at least 3 characters).",
+        );
         return;
       }
       await switchDemoRole("Buyer");
@@ -73,21 +75,20 @@ export function AuthPageClient() {
     router.push("/");
   }
 
-  async function quickDemoLogin(target: Exclude<UserRole, "Guest">) {
+  async function oauthSignIn(target: Exclude<UserRole, "Guest">) {
     await switchDemoRole(target);
     pushToast({
       tone: "success",
-      title: `Switched demo session to ${target}`,
+      title: `Signed in as ${target}`,
     });
     router.push("/");
   }
 
   return (
-    <main className="ns-wrap py-12">
-      <div className="mx-auto grid max-w-4xl gap-8 lg:grid-cols-12">
-        {/* Left Form Card */}
-        <section className="ns-card p-6 sm:p-8 lg:col-span-7">
-          <div className="flex gap-2 border-b border-[var(--border-subtle)] pb-4">
+    <main className="ns-wrap py-14">
+      <div className="mx-auto max-w-lg">
+        <section className="ns-card p-6 sm:p-8">
+          <div className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-4">
             {(
               [
                 { id: "login", label: "Sign In", icon: LogIn },
@@ -126,11 +127,16 @@ export function AuthPageClient() {
                 : "Recover your password"}
           </h1>
 
-          <form onSubmit={(e) => void handleSubmit(e)} className="mt-5 space-y-4">
+          <form
+            onSubmit={(e) => void handleSubmit(e)}
+            className="mt-5 space-y-4"
+          >
             {mode === "register" && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold">Full name</label>
+                  <label className="block text-xs font-semibold">
+                    Full name
+                  </label>
                   <input
                     type="text"
                     required
@@ -141,7 +147,9 @@ export function AuthPageClient() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold">Username</label>
+                  <label className="block text-xs font-semibold">
+                    Username
+                  </label>
                   <input
                     type="text"
                     required
@@ -155,7 +163,9 @@ export function AuthPageClient() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold">Email address</label>
+              <label className="block text-xs font-semibold">
+                Email address
+              </label>
               <input
                 type="email"
                 required
@@ -210,14 +220,14 @@ export function AuthPageClient() {
               <div className="mt-3 grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  onClick={() => void quickDemoLogin("Buyer")}
+                  onClick={() => void oauthSignIn("Buyer")}
                   className="h-10 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-xs font-semibold hover:bg-[var(--bg-subtle)]"
                 >
                   Google OAuth
                 </button>
                 <button
                   type="button"
-                  onClick={() => void quickDemoLogin("Artist")}
+                  onClick={() => void oauthSignIn("Artist")}
                   className="h-10 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-xs font-semibold hover:bg-[var(--bg-subtle)]"
                 >
                   Discord OAuth
@@ -225,82 +235,26 @@ export function AuthPageClient() {
               </div>
             </div>
           )}
-        </section>
-
-        {/* Right: Quick Demo Role Switcher Card */}
-        <aside className="ns-card flex flex-col justify-between p-6 lg:col-span-5">
-          <div>
-            <div className="flex items-center gap-2 text-[var(--accent-text)]">
-              <ShieldCheck className="h-5 w-5" />
-              <span className="text-xs font-bold uppercase tracking-wider">
-                Role-Based Demo Access
-              </span>
-            </div>
-            <h2 className="mt-2 text-lg font-bold">Instant Role Accounts</h2>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              Active session:{" "}
-              <strong className="text-[var(--ink-primary)]">
-                {currentUser ? `${currentUser.fullName} (${role})` : "Guest (ACT-01)"}
-              </strong>
-            </p>
-
-            <div className="mt-4 space-y-2">
-              {(
-                [
-                  {
-                    role: "Buyer",
-                    name: "Alex Mercer",
-                    desc: "ACT-02 · Buy assets, manage library, wishlist & commissions",
-                  },
-                  {
-                    role: "Artist",
-                    name: "Chloe Lin (RedFox)",
-                    desc: "ACT-03 · Publish assets, snapshots, commissions & payouts",
-                  },
-                  {
-                    role: "Admin",
-                    name: "Marcus Hale",
-                    desc: "ACT-04 · Moderate assets, approve artists, vouchers & disputes",
-                  },
-                  {
-                    role: "SuperAdmin",
-                    name: "Elena Sato",
-                    desc: "ACT-05 · Manage staff, categories, platform config & revenue",
-                  },
-                ] as const
-              ).map((acc) => (
-                <button
-                  key={acc.role}
-                  type="button"
-                  onClick={() => void quickDemoLogin(acc.role)}
-                  className="flex w-full flex-col rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 text-left transition-colors hover:border-[var(--border-focus)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-[var(--ink-primary)]">
-                      {acc.name}
-                    </span>
-                    <span className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
-                      {acc.role}
-                    </span>
-                  </div>
-                  <span className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                    {acc.desc}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
 
           {currentUser && (
-            <button
-              type="button"
-              onClick={() => void switchDemoRole("Guest")}
-              className="mt-5 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--sale)] hover:bg-[var(--sale-tint)]"
-            >
-              Sign Out to Guest Mode (ACT-01)
-            </button>
+            <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4 text-xs">
+              <span className="truncate text-[var(--ink-secondary)]">
+                Signed in as{" "}
+                <strong className="text-[var(--ink-primary)]">
+                  {currentUser.fullName}
+                </strong>{" "}
+                ({role})
+              </span>
+              <button
+                type="button"
+                onClick={() => void switchDemoRole("Guest")}
+                className="shrink-0 font-semibold text-[var(--sale)] hover:underline"
+              >
+                Sign Out
+              </button>
+            </div>
           )}
-        </aside>
+        </section>
       </div>
     </main>
   );

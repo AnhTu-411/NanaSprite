@@ -298,12 +298,12 @@ async function main() {
         await goto("/studio");
         const bodyText = await client!.eval<string>("document.body.innerText");
         assert.ok(
-          bodyText.includes("Switch to Artist Demo"),
+          bodyText.includes("Switch to Artist"),
           "RBAC Guard did not block Buyer on /studio",
         );
 
-        const switched = await clickButtonByText("Switch to Artist Demo");
-        assert.ok(switched, "Could not click Switch to Artist Demo");
+        const switched = await clickButtonByText("Switch to Artist");
+        assert.ok(switched, "Could not click Switch to Artist");
         await sleep(700);
 
         const studioBody = await client!.eval<string>("document.body.innerText");
@@ -341,11 +341,11 @@ async function main() {
         await goto("/admin");
         const guardText = await client!.eval<string>("document.body.innerText");
         assert.ok(
-          guardText.includes("Switch to Admin Demo"),
+          guardText.includes("Switch to Admin"),
           "RBAC Guard did not block Artist on /admin",
         );
 
-        assert.ok(await clickButtonByText("Switch to Admin Demo"));
+        assert.ok(await clickButtonByText("Switch to Admin"));
         await sleep(700);
 
         const pendingBefore = await client!.eval<number>(`(() => {
@@ -390,11 +390,11 @@ async function main() {
         await goto("/admin/system");
         const guardText = await client!.eval<string>("document.body.innerText");
         assert.ok(
-          guardText.includes("Switch to SuperAdmin Demo"),
+          guardText.includes("Switch to Super Admin"),
           "RBAC Guard did not block Admin on /admin/system",
         );
 
-        assert.ok(await clickButtonByText("Switch to SuperAdmin Demo"));
+        assert.ok(await clickButtonByText("Switch to Super Admin"));
         await sleep(700);
 
         const auditText = await client!.eval<string>("document.body.innerText");
@@ -413,7 +413,7 @@ async function main() {
         const cfgBody = await client!.eval<string>("document.body.innerText");
         assert.ok(
           cfgBody.includes("platform_fee_percent") &&
-            cfgBody.includes("Non-Retroactive Policy (BR34-1)"),
+            cfgBody.includes("Non-Retroactive Policy:"),
           "Platform Config tab missing expected config keys",
         );
 
@@ -444,7 +444,7 @@ async function main() {
           `SuperAdmin workspace menu missing expected links: ${JSON.stringify(menuLinks)}`,
         );
 
-        await client!.eval(`document.querySelector('[aria-label="Open Demo Role Switcher"]')?.click()`);
+        await client!.eval(`document.querySelector('[aria-label="Open Role Switcher"]')?.click()`);
         await sleep(250);
         const switcherLinks = await client!.eval<string[]>(
           `Array.from(document.querySelectorAll('.fixed.bottom-4.right-4 a')).map(a => a.getAttribute('href') || '')`,
@@ -473,6 +473,12 @@ async function main() {
             viMatch,
             null,
             `Vietnamese character leak on ${route}: "${viMatch?.[0]}"`,
+          );
+          const specMatch = text.match(/\b(ACT-\d+|UC-\d+|BR\d{2}-\d+|NFR\d{2}-\d+)\b/);
+          assert.equal(
+            specMatch,
+            null,
+            `Academic SRS tag leak on ${route}: "${specMatch?.[0]}"`,
           );
 
           for (const w of widths) {

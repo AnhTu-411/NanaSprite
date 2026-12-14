@@ -23,7 +23,7 @@ import {
   Trash2,
   UserPlus,
 } from "lucide-react";
-import type { AccountStatus, UserRole } from "@nanasprite/shared";
+import type { AccountStatus } from "@nanasprite/shared";
 import { StatusBadge } from "@/components/workspace/StatusBadge";
 import {
   WorkspaceShell,
@@ -48,7 +48,6 @@ export function SuperAdminConsoleClient() {
   const [staffName, setStaffName] = useState("");
   const [staffUsername, setStaffUsername] = useState("");
   const [staffEmail, setStaffEmail] = useState("");
-  const [staffRole, setStaffRole] = useState<"Admin" | "SuperAdmin">("Admin");
   const [logSearch, setLogSearch] = useState("");
 
   // Taxonomy CRUD (UC-33)
@@ -198,7 +197,7 @@ export function SuperAdminConsoleClient() {
         fullName: staffName,
         username: staffUsername,
         email: staffEmail,
-        role: staffRole,
+        role: "Admin",
       });
       setStaffName("");
       setStaffUsername("");
@@ -206,7 +205,7 @@ export function SuperAdminConsoleClient() {
       bumpRevision();
       pushToast({
         tone: "success",
-        title: `Provisioned ${created.role} account`,
+        title: "Provisioned Admin account",
         detail: `${created.fullName} (${created.email}) logged to Audit Trail.`,
       });
     } catch (err) {
@@ -214,23 +213,6 @@ export function SuperAdminConsoleClient() {
         tone: "error",
         title: "Provisioning failed",
         detail: err instanceof Error ? err.message : "Invalid staff details.",
-      });
-    }
-  }
-
-  async function handleRoleChange(targetUserId: string, nextRole: UserRole) {
-    try {
-      await mockRepository.updateUserRole(targetUserId, actorId, nextRole);
-      bumpRevision();
-      pushToast({
-        tone: "success",
-        title: `Role updated to ${nextRole}`,
-      });
-    } catch (err) {
-      pushToast({
-        tone: "error",
-        title: "Role change blocked (BR32-1)",
-        detail: err instanceof Error ? err.message : "Could not change role.",
       });
     }
   }
@@ -254,7 +236,7 @@ export function SuperAdminConsoleClient() {
     } catch (err) {
       pushToast({
         tone: "error",
-        title: "Status update blocked (BR32-1)",
+        title: "Status update blocked",
         detail: err instanceof Error ? err.message : "Could not update status.",
       });
     }
@@ -290,7 +272,7 @@ export function SuperAdminConsoleClient() {
     } catch (err) {
       pushToast({
         tone: "error",
-        title: "Delete blocked (BR33-2)",
+        title: "Cannot delete category",
         detail: err instanceof Error ? err.message : "Category is still in use.",
       });
     }
@@ -335,7 +317,7 @@ export function SuperAdminConsoleClient() {
       pushToast({
         tone: "success",
         title: `Saved ${configKey}`,
-        detail: "Change applies to future transactions (non-retroactive per BR34-1).",
+        detail: "Applies to future transactions only; historical records stay unchanged.",
       });
     } catch (err) {
       pushToast({
@@ -386,7 +368,7 @@ export function SuperAdminConsoleClient() {
     <WorkspaceShell
       title="Super Admin System Console"
       subtitle="Provision admin staff, audit every governance action, manage taxonomies, tune platform parameters, and export financial analytics."
-      badgeLabel="SuperAdmin · ACT-05"
+      badgeLabel="Super Admin"
       allowedRoles={["SuperAdmin"]}
       recommendedRole="SuperAdmin"
       tabs={tabs}
@@ -411,11 +393,11 @@ export function SuperAdminConsoleClient() {
                 <h2 className="text-base font-bold">Provision Admin Staff</h2>
               </div>
               <span className="text-xs text-[var(--ink-muted)]">
-                UC-32 · Logged immutably
+                Recorded automatically in Audit Log
               </span>
             </div>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
               <div>
                 <label className="mb-1 block text-xs font-semibold">
                   Full Name
@@ -455,19 +437,6 @@ export function SuperAdminConsoleClient() {
                   className="h-9 w-full rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-xs"
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold">Role</label>
-                <select
-                  value={staffRole}
-                  onChange={(e) =>
-                    setStaffRole(e.target.value as "Admin" | "SuperAdmin")
-                  }
-                  className="h-9 w-full rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 text-xs"
-                >
-                  <option value="Admin">Admin (Operations)</option>
-                  <option value="SuperAdmin">SuperAdmin (System)</option>
-                </select>
-              </div>
             </div>
 
             <div className="mt-4 flex justify-end">
@@ -476,7 +445,7 @@ export function SuperAdminConsoleClient() {
                 className="ns-btn-primary inline-flex h-9 items-center gap-1.5 rounded-[var(--radius-sm)] px-4 text-xs font-semibold"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Create Staff Account
+                Create Admin Account
               </button>
             </div>
           </form>
@@ -488,8 +457,8 @@ export function SuperAdminConsoleClient() {
                 Privileged Staff Accounts ({staffUsers.length})
               </h2>
               <p className="text-xs text-[var(--ink-muted)]">
-                BR32-1 guarantees at least one active SuperAdmin remains enabled at
-                all times.
+                The platform maintains one protected Super Admin account; Admin
+                accounts can be suspended or reactivated below.
               </p>
             </div>
             <div className="overflow-x-auto">
@@ -515,26 +484,18 @@ export function SuperAdminConsoleClient() {
                           @{u.username} · {u.email}
                         </p>
                       </td>
-                      <td className="px-4 py-3 font-medium">{u.role}</td>
+                      <td className="px-4 py-3 font-medium">
+                        {u.role === "SuperAdmin" ? "Super Admin" : u.role}
+                      </td>
                       <td className="px-4 py-3">
                         <StatusBadge status={u.accountStatus} />
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <div className="inline-flex flex-wrap justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void handleRoleChange(
-                                u.userId,
-                                u.role === "SuperAdmin" ? "Admin" : "SuperAdmin",
-                              )
-                            }
-                            className="h-7 rounded border border-[var(--border-strong)] px-2.5 text-[11px] font-semibold hover:bg-[var(--bg-subtle)]"
-                          >
-                            {u.role === "SuperAdmin"
-                              ? "Demote to Admin"
-                              : "Promote to SuperAdmin"}
-                          </button>
+                        {u.role === "SuperAdmin" ? (
+                          <span className="text-[11px] font-medium text-[var(--ink-muted)]">
+                            Protected owner
+                          </span>
+                        ) : (
                           <button
                             type="button"
                             onClick={() =>
@@ -551,7 +512,7 @@ export function SuperAdminConsoleClient() {
                               ? "Suspend"
                               : "Reactivate"}
                           </button>
-                        </div>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -568,7 +529,8 @@ export function SuperAdminConsoleClient() {
                   Immutable Admin Audit Log ({filteredLogs.length})
                 </h2>
                 <p className="text-xs text-[var(--ink-muted)]">
-                  BR32-2: Append-only record — entries cannot be edited or deleted.
+                  Append-only governance trail — entries cannot be edited or
+                  deleted.
                 </p>
               </div>
               <input
@@ -623,8 +585,8 @@ export function SuperAdminConsoleClient() {
             <form onSubmit={handleCreateCategory} className="ns-card p-5">
               <h2 className="text-base font-bold">Add Catalog Category</h2>
               <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                BR33-1 enforces unique names/slugs; BR33-2 blocks deleting categories
-                with assets.
+                Category names and slugs must be unique; categories with active
+                assets cannot be deleted.
               </p>
 
               <div className="mt-3 space-y-3">
@@ -774,8 +736,8 @@ export function SuperAdminConsoleClient() {
       {activeTab === "config" && (
         <div className="space-y-4">
           <div className="rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--accent-tint)] px-4 py-3 text-xs text-[var(--accent-text)]">
-            <strong>Non-Retroactive Policy (BR34-1):</strong> Fee, refund-window,
-            and upload-limit changes apply strictly to new orders and submissions.
+            <strong>Non-Retroactive Policy:</strong> Fee, refund-window, and
+            upload-limit changes apply strictly to new orders and submissions.
             Historical invoices and settled payouts remain immutable.
           </div>
 

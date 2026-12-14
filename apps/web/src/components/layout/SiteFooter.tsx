@@ -106,10 +106,10 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 flex flex-col justify-between gap-2 border-t border-[#3a3359] pt-6 text-xs text-[#A198B8] sm:flex-row sm:items-center">
-          <p>© 2026 NanaSprite Marketplace. Modular Monolith Architecture.</p>
+          <p>© 2026 NanaSprite Marketplace. All rights reserved.</p>
           <p>
-            Demo media via Kenney.nl (CC0), OpenGameArt.org, Khronos glTF Sample
-            Assets &amp; attributed indie creators.
+            Asset credits: Kenney.nl (CC0), OpenGameArt.org, Khronos glTF Sample
+            Assets &amp; verified indie creators.
           </p>
         </div>
       </div>

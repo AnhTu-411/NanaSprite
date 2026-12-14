@@ -353,7 +353,7 @@ export function AdminConsoleClient() {
     } catch (err) {
       pushToast({
         tone: "error",
-        title: "Delete blocked (BR20-2)",
+        title: "Cannot delete voucher",
         detail: err instanceof Error ? err.message : "Could not delete voucher.",
       });
     }
@@ -497,7 +497,7 @@ export function AdminConsoleClient() {
     <WorkspaceShell
       title="Admin Operations Console"
       subtitle="Moderate incoming assets, verify studios, control vouchers, oversee payouts and refunds, and arbitrate disputes."
-      badgeLabel={role === "SuperAdmin" ? "SuperAdmin · Ops" : "Admin · ACT-04"}
+      badgeLabel={role === "SuperAdmin" ? "Super Admin" : "Admin"}
       allowedRoles={["Admin", "SuperAdmin"]}
       recommendedRole="Admin"
       tabs={tabs}
@@ -541,7 +541,8 @@ export function AdminConsoleClient() {
               })}
             </div>
             <p className="text-xs text-[var(--ink-muted)]">
-              Showing up to 40 items · BR08-2 enforces a mandatory rejection reason
+              Showing up to 40 items · A clear reason is required when rejecting
+              an asset
             </p>
           </div>
 
@@ -623,7 +624,7 @@ export function AdminConsoleClient() {
                             [asset.assetId]: e.target.value,
                           }))
                         }
-                        placeholder="Rejection reason (required by BR08-2, e.g. missing UV map or license conflict)..."
+                        placeholder="Rejection reason (required, e.g. missing UV map or license conflict)..."
                         className="h-9 min-w-[220px] flex-1 rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-xs"
                       />
                       <button
@@ -654,7 +655,7 @@ export function AdminConsoleClient() {
                 Pending Artist Verification Queue ({pendingArtists.length})
               </h2>
               <span className="text-xs text-[var(--ink-muted)]">
-                UC-31 · Approving upgrades user role to Artist
+                Approving upgrades user role to Artist
               </span>
             </div>
 
@@ -741,8 +742,8 @@ export function AdminConsoleClient() {
                   User Directory &amp; Status Control ({filteredUsers.length})
                 </h2>
                 <p className="text-xs text-[var(--ink-muted)]">
-                  BR31-1 prevents standard Admins from suspending or banning Admin
-                  or SuperAdmin accounts.
+                  Standard Admins cannot suspend or ban Admin or Super Admin
+                  accounts.
                 </p>
               </div>
               <input
@@ -778,7 +779,9 @@ export function AdminConsoleClient() {
                           @{u.username} · {u.email}
                         </p>
                       </td>
-                      <td className="px-4 py-3 font-medium">{u.role}</td>
+                      <td className="px-4 py-3 font-medium">
+                        {u.role === "SuperAdmin" ? "Super Admin" : u.role}
+                      </td>
                       <td className="px-4 py-3">
                         <StatusBadge status={u.accountStatus} />
                       </td>
@@ -824,7 +827,7 @@ export function AdminConsoleClient() {
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold">Create Promotional Voucher</h2>
               <span className="text-xs text-[var(--ink-muted)]">
-                BR20-1 unique code · Live at Checkout
+                Unique code · Live immediately at Checkout
               </span>
             </div>
 
@@ -1053,7 +1056,7 @@ export function AdminConsoleClient() {
                             onClick={() => void handleDeleteVoucher(v.voucherId)}
                             title={
                               v.usedCount > 0
-                                ? "BR20-2 blocks deleting redeemed vouchers"
+                                ? "Redeemed vouchers cannot be deleted — disable instead"
                                 : "Delete unused voucher"
                             }
                             className="inline-flex h-7 items-center gap-1 rounded border border-[var(--sale)]/35 px-2 text-[11px] font-semibold text-[var(--sale)] hover:bg-[var(--sale-tint)]"
@@ -1082,7 +1085,8 @@ export function AdminConsoleClient() {
                 Artist Payout Requests ({snap.withdrawalRequests.length})
               </h2>
               <span className="text-xs text-[var(--ink-muted)]">
-                BR19-1 blocks disbursement if artist has flagged/frozen transactions
+                Disbursement is paused while an artist has flagged or frozen
+                transactions
               </span>
             </div>
 
@@ -1176,11 +1180,11 @@ export function AdminConsoleClient() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
               <div>
                 <h2 className="text-base font-bold">
-                  Transaction Ledger &amp; Refund Controls (UC-19 / UC-23)
+                  Transaction Ledger &amp; Refund Controls
                 </h2>
                 <p className="text-xs text-[var(--ink-muted)]">
                   Refunding automatically syncs the linked Electronic Tax Invoice
-                  to Refunded while preserving immutable line items (BR23-1).
+                  to Refunded while preserving original line items.
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -1325,7 +1329,7 @@ export function AdminConsoleClient() {
                                 [txn.transactionId]: e.target.value,
                               }))
                             }
-                            placeholder="Refund reason (BR23-2)..."
+                            placeholder="Refund reason (required)..."
                             className="h-8 min-w-[160px] flex-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 text-xs"
                           />
                           <button
@@ -1460,7 +1464,7 @@ export function AdminConsoleClient() {
                 </h2>
               </div>
               <span className="text-xs text-[var(--ink-muted)]">
-                UC-28 · Hide or remove policy-violating reviews
+                Hide or remove policy-violating reviews
               </span>
             </div>
 

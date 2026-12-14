@@ -250,7 +250,7 @@ export function ArtistStudioClient() {
       pushToast({
         tone: "success",
         title: `Submitted "${created.title}" for review`,
-        detail: "Status set to Pending moderation (BR05-2).",
+        detail: "Status set to Pending moderation review.",
       });
     } catch (err) {
       pushToast({
@@ -462,7 +462,7 @@ export function ArtistStudioClient() {
         targetId: reviewId,
         title: "Abusive or off-topic buyer review",
         reason:
-          "Studio flagged this review for moderation under community guidelines (UC-28).",
+          "Studio flagged this review for moderation under community guidelines.",
         evidenceUrl: null,
         priority: "Medium",
       });
@@ -491,7 +491,7 @@ export function ArtistStudioClient() {
       pushToast({
         tone: "success",
         title: `Withdrawal request ($${req.amount.toFixed(2)}) created`,
-        detail: "Pending Admin finance verification (UC-18 / UC-19).",
+        detail: "Pending finance team verification.",
       });
     } catch (err) {
       pushToast({
@@ -522,7 +522,7 @@ export function ArtistStudioClient() {
     <WorkspaceShell
       title={myProfile?.studioName ?? "Artist Studio"}
       subtitle="Publish game assets, manage immutable version snapshots, fulfill commissions, and withdraw earnings."
-      badgeLabel="Artist Studio"
+      badgeLabel="Artist"
       allowedRoles={["Artist"]}
       recommendedRole="Artist"
       tabs={tabs}
@@ -646,7 +646,7 @@ export function ArtistStudioClient() {
                 <h2 className="text-base font-bold">Publish New Snapshot</h2>
                 <p className="text-xs text-[var(--ink-secondary)]">
                   Version numbers must be strictly ascending; downloaded snapshots
-                  remain immutable for buyers (BR07-1 / BR07-2).
+                  remain permanently archived for buyers.
                 </p>
               </div>
               <select
@@ -1051,8 +1051,8 @@ export function ArtistStudioClient() {
                   Gross vs. Net Revenue by Category
                 </h2>
                 <p className="text-xs text-[var(--ink-secondary)]">
-                  Net payout reflects the active {feePct}% platform commission rate
-                  (BR18-1).
+                  Net payout reflects the active {feePct}% platform commission
+                  rate.
                 </p>
               </div>
               <button
@@ -1095,7 +1095,7 @@ export function ArtistStudioClient() {
           >
             <h3 className="text-base font-bold">Request Payout Withdrawal</h3>
             <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-              Minimum withdrawal threshold: ${minWithdrawal} (BR18-2).
+              Minimum withdrawal threshold: ${minWithdrawal}.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               <div>
@@ -1369,7 +1369,7 @@ export function ArtistStudioClient() {
               {editingAsset.approvalStatus === "Approved" && (
                 <div>
                   <label className="block text-xs font-semibold">
-                    Sale Visibility (BR06-2 keeps buyer downloads active)
+                    Sale Visibility (existing buyer downloads stay active)
                   </label>
                   <select
                     value={editSaleStatus}

@@ -14,12 +14,16 @@ const WORKSPACE_SHORTCUTS = [
 ] as const;
 
 const DEMO_ROLES: Array<{ role: UserRole; label: string; hint: string }> = [
-  { role: "Guest", label: "Guest", hint: "Visitor (ACT-01)" },
-  { role: "Buyer", label: "Buyer", hint: "Alex Mercer (ACT-02)" },
-  { role: "Artist", label: "Artist", hint: "Chloe Lin — RedFox (ACT-03)" },
-  { role: "Admin", label: "Admin", hint: "Marcus Hale (ACT-04)" },
-  { role: "SuperAdmin", label: "Super Admin", hint: "Elena Sato (ACT-05)" },
+  { role: "Guest", label: "Guest", hint: "Visitor" },
+  { role: "Buyer", label: "Buyer", hint: "Alex Mercer" },
+  { role: "Artist", label: "Artist", hint: "Chloe Lin — RedFox" },
+  { role: "Admin", label: "Admin", hint: "Marcus Hale" },
+  { role: "SuperAdmin", label: "Super Admin", hint: "Elena Sato" },
 ];
+
+function formatRoleLabel(role: UserRole): string {
+  return role === "SuperAdmin" ? "Super Admin" : role;
+}
 
 export function DemoRoleSwitcher() {
   const { role, switchDemoRole, resetDemo } = useAppStore();
@@ -33,7 +37,7 @@ export function DemoRoleSwitcher() {
             <div className="flex items-center gap-2">
               <Shield className="h-4 w-4 text-[var(--accent-text)]" />
               <span className="text-xs font-semibold uppercase tracking-wide text-[var(--ink-primary)]">
-                Demo Role Switcher
+                Switch Role
               </span>
             </div>
             <button
@@ -97,18 +101,18 @@ export function DemoRoleSwitcher() {
             className="mt-2.5 flex h-8 w-full items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset Demo Data
+            Reset Data
           </button>
         </div>
       ) : (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Open Demo Role Switcher"
+          aria-label="Open Role Switcher"
           className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] shadow-[var(--shadow-popover)] transition-transform hover:-translate-y-0.5"
         >
           <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-          <span>Role: {role}</span>
+          <span>Role: {formatRoleLabel(role)}</span>
         </button>
       )}
     </div>

@@ -365,16 +365,16 @@ async function main() {
           proto.call(el, val);
           el.dispatchEvent(new Event("input", { bubbles: true }));
         };
-        const inputs = document.querySelectorAll("form input");
+        const inputs = document.querySelectorAll("main form input");
         setVal(inputs[0], "Test User");
         setVal(inputs[1], "testuser99");
         setVal(inputs[2], "test@nanasprite.example");
         setVal(inputs[3], "weak");
-        document.querySelector('form button[type="submit"]')?.click();
+        document.querySelector('main form button[type="submit"]')?.click();
       })()`);
       await sleep(300);
-      const hasBr01 = await cdp!.eval<boolean>('document.body.innerText.includes("BR01-1")');
-      assert.equal(hasBr01, true, "Register form did not display BR01-1 weak password error");
+      const hasWeakErr = await cdp!.eval<boolean>('document.body.innerText.includes("at least 8 characters")');
+      assert.equal(hasWeakErr, true, "Register form did not display weak password error");
     });
 
     // P2-08: Demo Role Switcher toggles Guest and Buyer cleanly
@@ -383,7 +383,7 @@ async function main() {
       await cdp!.eval('document.querySelector(\'button[aria-label*="Role Switcher"]\')?.click()');
       await sleep(250);
       await cdp!.eval(`(() => {
-        const btn = [...document.querySelectorAll("button")].find(b => b.innerText.includes("ACT-01"));
+        const btn = [...document.querySelectorAll("button")].find(b => b.innerText.includes("Visitor"));
         btn?.click();
       })()`);
       await sleep(300);
@@ -391,26 +391,30 @@ async function main() {
       assert.equal(isGuestHeader, true, "Header did not switch to Guest 'Sign In' button");
       // Switch back to Buyer
       await cdp!.eval(`(() => {
-        const btn = [...document.querySelectorAll("button")].find(b => b.innerText.includes("ACT-02"));
+        const btn = [...document.querySelectorAll("button")].find(b => b.innerText.includes("Alex Mercer"));
         btn?.click();
       })()`);
       await sleep(300);
     });
 
-    // P2-09: Pure English localization check across all 8 routes
-    await runTest("P2-09", "Pure English UI: <html lang='en'> and zero Vietnamese diacritics across all 8 routes", async () => {
+    // P2-09: Pure English & Production Copy check across all 8 routes (0 Vietnamese, 0 ACT/UC/BR/NFR)
+    await runTest("P2-09", "Pure English production UI: <html lang='en'>, 0 Vietnamese, 0 ACT/UC/BR/NFR tags across all 8 routes", async () => {
       const viHits: string[] = [];
+      const specHits: string[] = [];
       for (const r of routes) {
         await goto(r, 1440, 900);
-        const res = await cdp!.eval<{ lang: string; matches: string[] }>(`(() => {
+        const res = await cdp!.eval<{ lang: string; matches: string[]; spec: string[] }>(`(() => {
           const text = document.body.innerText;
           const m = text.match(/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]+/g) || [];
-          return { lang: document.documentElement.lang, matches: m.slice(0, 5) };
+          const sp = text.match(/\\b(ACT-\\d+|UC-\\d+|BR\\d{2}-\\d+|NFR\\d{2}-\\d+)\\b/g) || [];
+          return { lang: document.documentElement.lang, matches: m.slice(0, 5), spec: sp.slice(0, 5) };
         })()`);
         assert.equal(res.lang, "en", `Route ${r} html lang was '${res.lang}', expected 'en'`);
         if (res.matches.length > 0) viHits.push(`${r}: ${res.matches.join(", ")}`);
+        if (res.spec.length > 0) specHits.push(`${r}: ${res.spec.join(", ")}`);
       }
       assert.equal(viHits.length, 0, `Vietnamese characters found on rendered pages: ${viHits.join(" | ")}`);
+      assert.equal(specHits.length, 0, `Academic SRS tags found on rendered pages: ${specHits.join(" | ")}`);
     });
 
     // P2-10: Honey Palette, Rubik/Figtree Typography & Pixel Mascot Logo check

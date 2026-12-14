@@ -123,7 +123,7 @@ export function AssetDetailClient({ slug }: { slug: string }) {
       pushToast({
         tone: "info",
         title: "Sign in required",
-        detail: "Redirecting to sign in before checkout (BR11-1).",
+        detail: "Please sign in to proceed to checkout.",
       });
       router.push("/auth");
       return;
@@ -138,8 +138,8 @@ export function AssetDetailClient({ slug }: { slug: string }) {
   function handleDownloadVersion(versionNumber: string) {
     pushToast({
       tone: "success",
-      title: `Generating Presigned URL (v${versionNumber})`,
-      detail: `Simulated download for "${asset!.title}" v${versionNumber} (NFR09-1).`,
+      title: `Download ready (v${versionNumber})`,
+      detail: `Starting package download for "${asset!.title}" v${versionNumber}.`,
     });
   }
 
@@ -161,7 +161,7 @@ export function AssetDetailClient({ slug }: { slug: string }) {
       pushToast({
         tone: "info",
         title: "Already reviewed",
-        detail: "Each account may post one public review per asset (BR26-1).",
+        detail: "Each account may post one public review per asset.",
       });
       return;
     }
@@ -417,7 +417,7 @@ export function AssetDetailClient({ slug }: { slug: string }) {
                   <div className="flex items-center justify-between">
                     <h2 className="text-lg font-bold">Version Snapshots</h2>
                     <span className="text-xs text-[var(--ink-muted)]">
-                      Previous releases remain archived per BR07-1
+                      All previous releases remain archived permanently
                     </span>
                   </div>
 
@@ -512,7 +512,7 @@ export function AssetDetailClient({ slug }: { slug: string }) {
                     </form>
                   ) : (
                     <p className="rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-xs text-[var(--ink-secondary)]">
-                      Only verified owners of this asset can post a review (BR26-1).
+                      Only verified owners of this asset can post a review.
                     </p>
                   )}
 
@@ -832,7 +832,7 @@ export function AssetDetailClient({ slug }: { slug: string }) {
                   required
                   value={reportReason}
                   onChange={(e) => setReportReason(e.target.value)}
-                  placeholder="Describe the issue clearly for our moderation team (BR29-1)..."
+                  placeholder="Describe the issue clearly for our moderation team..."
                   className="mt-1 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 text-sm"
                 />
               </div>

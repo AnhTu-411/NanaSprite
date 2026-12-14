@@ -277,7 +277,7 @@ export function CheckoutPageClient() {
             <h2 className="text-base font-bold">Payment Method</h2>
             <p className="mt-1 text-xs text-[var(--ink-muted)]">
               Card numbers and CVV codes are never stored on NanaSprite — all
-              charges are tokenized through the payment gateway (BR17-2).
+              charges are tokenized through the payment gateway.
             </p>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">

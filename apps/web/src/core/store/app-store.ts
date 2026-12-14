@@ -173,7 +173,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       pushToast({
         tone: "info",
         title: "Already in your library",
-        detail: "You already own this asset (BR15-1).",
+        detail: "You already own this asset in your library.",
       });
       return;
     }
@@ -183,7 +183,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       pushToast({
         tone: "error",
         title: "You cannot buy your own asset",
-        detail: "Blocked by business rule BR15-1.",
+        detail: "Artists cannot purchase their own listed assets.",
       });
       return;
     }
@@ -234,7 +234,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       pushToast({
         tone: "info",
         title: "Sign in to save to Wishlist",
-        detail: "Guests can browse public listings only (BR11-1).",
+        detail: "Please sign in to save assets to your wishlist.",
       });
       return;
     }
@@ -265,7 +265,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     await get().switchDemoRole("Buyer");
     get().pushToast({
       tone: "success",
-      title: "Demo data restored",
+      title: "Workspace data reset",
       detail: "Cart, orders, reviews, and moderation state have been reset.",
     });
   },

@@ -144,7 +144,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[var(--header-border)] bg-[var(--bg-header)] text-[var(--header-ink)] backdrop-blur-md">
       <div className="ns-wrap flex h-16 items-center justify-between gap-4">
         {/* Brand + Primary Navigation */}
         <div className="flex items-center gap-6">
@@ -153,7 +153,7 @@ export function SiteHeader() {
             aria-label="NanaSprite Home"
             className="flex shrink-0 items-center"
           >
-            <BrandLogo />
+            <BrandLogo inverted />
           </Link>
 
           <nav
@@ -167,7 +167,7 @@ export function SiteHeader() {
             >
               <Link
                 href="/assets"
-                className="inline-flex h-9 items-center gap-1 rounded-[var(--radius-sm)] px-2.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+                className="inline-flex h-9 items-center gap-1 rounded-[var(--radius-sm)] px-2.5 text-sm font-medium text-[var(--header-ink-muted)] transition-colors hover:bg-[var(--header-surface)] hover:text-[var(--header-ink)]"
               >
                 Assets
                 <ChevronDown className="h-3.5 w-3.5" />
@@ -239,7 +239,7 @@ export function SiteHeader() {
               <Link
                 key={item.slug}
                 href={`/assets?category=${item.slug}`}
-                className="inline-flex h-9 items-center rounded-[var(--radius-sm)] px-2.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+                className="inline-flex h-9 items-center rounded-[var(--radius-sm)] px-2.5 text-sm font-medium text-[var(--header-ink-muted)] transition-colors hover:bg-[var(--header-surface)] hover:text-[var(--header-ink)]"
               >
                 {item.label}
               </Link>
@@ -247,7 +247,7 @@ export function SiteHeader() {
 
             <Link
               href="/commissions"
-              className="inline-flex h-9 items-center rounded-[var(--radius-sm)] px-2.5 text-sm font-semibold text-[var(--accent-text)] transition-colors hover:bg-[var(--accent-tint)]"
+              className="inline-flex h-9 items-center rounded-[var(--radius-sm)] px-2.5 text-sm font-semibold text-[var(--header-accent)] transition-colors hover:bg-[#FFC86A]/15"
             >
               Commissions
             </Link>
@@ -261,7 +261,7 @@ export function SiteHeader() {
         >
           <form onSubmit={handleSearchSubmit} className="relative">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A198B8]"
               aria-hidden="true"
             />
             <input
@@ -271,7 +271,7 @@ export function SiteHeader() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search for assets"
               aria-label="Search game assets"
-              className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--border-focus)] focus:bg-[var(--bg-elevated)] focus:outline-none"
+              className="h-10 w-full rounded-[var(--radius-sm)] border border-[var(--header-border)] bg-[#1A172B]/80 pl-9 pr-3 text-sm text-[var(--header-ink)] placeholder:text-[#A198B8] transition-colors focus:border-[var(--brand-honey)] focus:bg-[#1A172B] focus:outline-none"
             />
           </form>
 
@@ -327,7 +327,7 @@ export function SiteHeader() {
               theme === "light" ? "Switch to Dark mode" : "Switch to Light mode"
             }
             title={theme === "light" ? "Dark Arcade mode" : "Honey Light mode"}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-[var(--header-ink-muted)] transition-colors hover:bg-[var(--header-surface)] hover:text-[var(--header-ink)]"
           >
             {theme === "light" ? (
               <Moon className="h-4 w-4" />
@@ -340,11 +340,11 @@ export function SiteHeader() {
             href={currentUser ? "/account?tab=wishlist" : "/auth"}
             aria-label={`Wishlist (${wishlistAssetIds.length})`}
             title="Wishlist"
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-[var(--header-ink-muted)] transition-colors hover:bg-[var(--header-surface)] hover:text-[var(--header-ink)]"
           >
             <Heart className="h-4 w-4" />
             {wishlistAssetIds.length > 0 && (
-              <span className="font-mono-num absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--ink-primary)] px-1 text-[10px] font-semibold text-[var(--bg-canvas)]">
+              <span className="font-mono-num absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand-cream)] px-1 text-[10px] font-bold text-[var(--brand-ink)]">
                 {wishlistAssetIds.length}
               </span>
             )}
@@ -354,11 +354,11 @@ export function SiteHeader() {
             type="button"
             onClick={() => setCartDrawerOpen(true)}
             aria-label={`Open cart (${cartItems.length} items)`}
-            className="relative inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)]"
+            className="relative inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-sm font-medium text-[var(--header-ink-muted)] transition-colors hover:bg-[var(--header-surface)] hover:text-[var(--header-ink)]"
           >
             <ShoppingCart className="h-4 w-4" />
             {cartItems.length > 0 && (
-              <span className="font-mono-num flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent)] px-1.5 text-[11px] font-bold text-[var(--ink-on-accent)]">
+              <span className="font-mono-num flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--brand-amber)] px-1.5 text-[11px] font-bold text-[var(--brand-ink)]">
                 {cartItems.length}
               </span>
             )}
@@ -371,16 +371,16 @@ export function SiteHeader() {
                 onClick={() => setUserMenuOpen((v) => !v)}
                 aria-expanded={userMenuOpen}
                 aria-label="Open workspace menu"
-                className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--border-strong)]"
+                className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--header-border)] bg-[var(--header-surface)] px-3 text-xs font-medium text-[var(--header-ink)] transition-colors hover:border-[#FFC86A]/55"
               >
-                <UserIcon className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                <UserIcon className="h-3.5 w-3.5 text-[var(--header-accent)]" />
                 <span className="max-w-[110px] truncate">
                   {currentUser.fullName}
                 </span>
-                <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--ink-secondary)]">
-                  {role}
+                <span className="rounded bg-[#242039] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--header-accent)]">
+                  {role === "SuperAdmin" ? "Super Admin" : role}
                 </span>
-                <ChevronDown className="h-3 w-3 text-[var(--ink-muted)]" />
+                <ChevronDown className="h-3 w-3 text-[var(--header-ink-muted)]" />
               </button>
 
               {userMenuOpen && (
@@ -436,7 +436,7 @@ export function SiteHeader() {
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-sm)] text-[var(--header-ink-muted)] hover:bg-[var(--header-surface)] hover:text-[var(--header-ink)] lg:hidden"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -445,7 +445,7 @@ export function SiteHeader() {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-4 lg:hidden">
+        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-4 text-[var(--ink-primary)] lg:hidden">
           <form onSubmit={handleSearchSubmit} className="relative mb-4">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
             <input

@@ -41,7 +41,7 @@ async function main() {
           repo.updateProfile("usr_buyer_demo", {
             username: otherUser.username,
           }),
-        /BR03-1/,
+        /already taken/i,
       );
       const updated = await repo.updateProfile("usr_buyer_demo", {
         fullName: "Alex Mercer QA",
@@ -51,7 +51,7 @@ async function main() {
 
       await assert.rejects(
         () => repo.changePassword("usr_buyer_demo", "OldPass1!", "weak"),
-        /BR01-1/,
+        /at least 8 characters/i,
       );
       await repo.changePassword(
         "usr_buyer_demo",
@@ -76,7 +76,7 @@ async function main() {
             portfolioUrl: "not-a-url",
             payoutInfo: "Stripe •••• 1111",
           }),
-        /BR04-1/,
+        /Portfolio URL must start with http/i,
       );
       const app = await repo.applyForArtist("usr_buyer_demo", {
         studioName: "PixelForge Studio",
@@ -98,7 +98,7 @@ async function main() {
             portfolioUrl: "https://pixelforge2.example",
             payoutInfo: "Stripe •••• 2222",
           }),
-        /BR04-2/,
+        /pending Admin review/i,
       );
 
       const reviewed = await repo.reviewArtistApplication(
@@ -145,7 +145,7 @@ async function main() {
           repo.updateAsset(created.assetId, "usr_artist_demo", {
             saleStatus: "OnSale",
           }),
-        /BR05-2/,
+        /Admin-approved assets/i,
       );
 
       // Existing purchased asset hidden -> Buyer library still retains it
@@ -187,7 +187,7 @@ async function main() {
             changelog: "Invalid lower version",
             fileSizeBytes: 5_000_000,
           }),
-        /BR07-2/,
+        /strictly greater than/i,
       );
 
       const published = await repo.publishAssetVersion(
@@ -210,7 +210,7 @@ async function main() {
             published.versionId,
             "usr_artist_demo",
           ),
-        /BR07-1/,
+        /immutable|default snapshot/i,
       );
       const oldVer = repo
         .getSnapshot()
@@ -225,7 +225,7 @@ async function main() {
               oldVer.versionId,
               "usr_artist_demo",
             ),
-          /BR07-1/,
+          /immutable|default snapshot/i,
         );
       }
       return `Published v9.9.0 cleanly; blocked lower semver and deletion on purchased asset ${artistAsset.assetId}`;
@@ -251,7 +251,7 @@ async function main() {
             "Rejected",
             "no",
           ),
-        /BR08-2/,
+        /rejection reason/i,
       );
 
       const rejected = await repo.reviewAssetModeration(
@@ -288,7 +288,7 @@ async function main() {
             "ast_nonexistent_999",
             "1.0.0",
           ),
-        /BR09-1/,
+        /do not own this asset/i,
       );
 
       const res = await repo.recordLibraryDownload(
@@ -331,7 +331,7 @@ async function main() {
             demoUrl: "/seed/thumbs/ast_001.webp",
             note: "Premature demo",
           }),
-        /BR13-1/,
+        /Escrow deposit must be completed/i,
       );
 
       const accepted = await repo.artistRespondCommission(
@@ -378,7 +378,7 @@ async function main() {
             "usr_buyer_demo",
             "One more armor tweak please.",
           ),
-        /BR14-1/,
+        /Revision limit reached/i,
       );
 
       await repo.artistDeliverCommission(com.commissionId, "usr_artist_demo", {
@@ -424,7 +424,7 @@ async function main() {
             amount: 15,
             payoutDestination: "Stripe •••• 4242",
           }),
-        /BR18-2/,
+        /Minimum withdrawal amount/i,
       );
 
       const wd = await repo.createWithdrawalRequest("usr_artist_demo", {
@@ -451,7 +451,7 @@ async function main() {
               "usr_admin_demo",
               "Disbursed",
             ),
-          /BR19-1/,
+          /flagged or frozen suspicious/i,
         );
         await repo.toggleTransactionSuspicious(
           flaggedTxn.transactionId,
@@ -484,7 +484,7 @@ async function main() {
 
       await assert.rejects(
         () => repo.deleteVoucher(usedVoucher.voucherId, "usr_admin_demo"),
-        /BR20-2/,
+        /cannot be deleted/i,
       );
 
       const fresh = await repo.createVoucher("usr_admin_demo", {
@@ -555,7 +555,7 @@ async function main() {
 
       await assert.rejects(
         () => repo.replyToReview(rev.reviewId, "usr_buyer_demo", "Not owner"),
-        /BR27-1/,
+        /own assets/i,
       );
       const replied = await repo.replyToReview(
         rev.reviewId,
@@ -606,7 +606,7 @@ async function main() {
             "usr_admin_demo",
             "Suspended",
           ),
-        /BR31-1/,
+        /cannot modify Admin or SuperAdmin/i,
       );
 
       // BR32-1: Cannot demote or suspend the sole active SuperAdmin
@@ -617,7 +617,7 @@ async function main() {
             "usr_superadmin_demo",
             "Admin",
           ),
-        /BR32-1/,
+        /SuperAdmin/i,
       );
       await assert.rejects(
         () =>
@@ -626,13 +626,13 @@ async function main() {
             "usr_superadmin_demo",
             "Suspended",
           ),
-        /BR32-1/,
+        /SuperAdmin/i,
       );
 
       // BR33-2: Cannot delete category with assets, can create+delete empty category
       await assert.rejects(
         () => repo.deleteCategory("usr_superadmin_demo", "cat_3d"),
-        /BR33-2/,
+        /still belong to it/i,
       );
       const emptyCat = await repo.createCategory("usr_superadmin_demo", {
         name: "Procedural Shaders QA",
@@ -649,7 +649,7 @@ async function main() {
             "payment_gateways_enabled",
             "",
           ),
-        /BR34-2/,
+        /At least one payment gateway/i,
       );
       const updatedCfg = await repo.updateSystemConfig(
         "usr_superadmin_demo",

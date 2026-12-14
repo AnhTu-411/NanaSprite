@@ -193,7 +193,7 @@ async function main() {
           deadline: "2027-02-01",
           referenceUrls: [],
         }),
-      /BR12-1/,
+      /Cannot commission yourself/i,
     );
 
     // usr_artist_kenney has isAcceptingCommissions: false!
@@ -207,7 +207,7 @@ async function main() {
           deadline: "2027-02-01",
           referenceUrls: [],
         }),
-      /BR12-1/,
+      /not currently accepting commissions/i,
       "Must reject creating commission for artist with isAcceptingCommissions=false!",
     );
   });
@@ -272,7 +272,7 @@ async function main() {
           validFrom: "2026-01-01T00:00:00.000Z",
           validTo: "2027-01-01T00:00:00.000Z",
         }),
-      /BR20-1/,
+      /already exists/i,
     );
   });
 

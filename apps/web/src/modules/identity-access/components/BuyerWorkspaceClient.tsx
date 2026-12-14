@@ -230,7 +230,7 @@ export function BuyerWorkspaceClient() {
       pushToast({
         tone: "success",
         title: `Presigned download ready (v${versionNumber})`,
-        detail: `${title} · Total downloads: ${res.libraryItem.downloadCount} (NFR09-1).`,
+        detail: `${title} · Total downloads: ${res.libraryItem.downloadCount}.`,
       });
     } catch (err) {
       pushToast({
@@ -345,7 +345,7 @@ export function BuyerWorkspaceClient() {
       pushToast({
         tone: "success",
         title: "Artist application submitted",
-        detail: "Queued for Admin verification (UC-04 / UC-31).",
+        detail: "Queued for Admin studio verification.",
       });
     } catch (err) {
       pushToast({
@@ -429,7 +429,7 @@ export function BuyerWorkspaceClient() {
     <WorkspaceShell
       title="Buyer Account Workspace"
       subtitle="Download owned asset snapshots, track custom commissions, print invoices, and manage your profile."
-      badgeLabel={`${role} Account`}
+      badgeLabel={role === "SuperAdmin" ? "Super Admin" : role}
       allowedRoles={["Buyer", "Artist", "Admin", "SuperAdmin"]}
       recommendedRole="Buyer"
       tabs={tabs}
@@ -452,7 +452,7 @@ export function BuyerWorkspaceClient() {
               <h2 className="text-lg font-bold">Owned Asset Library</h2>
               <p className="text-xs text-[var(--ink-secondary)]">
                 Permanent access to every purchased version snapshot — even if a
-                listing is later hidden or discontinued (BR06-2).
+                listing is later hidden or discontinued.
               </p>
             </div>
             <div className="relative w-full sm:w-64">
@@ -919,7 +919,7 @@ export function BuyerWorkspaceClient() {
           <h2 className="text-lg font-bold">Apply to Become a Verified Artist</h2>
           <p className="mt-1 text-xs text-[var(--ink-secondary)]">
             Sell curated 3D/2D/Audio assets and accept milestone-escrow custom
-            commissions (BR04-1).
+            commissions.
           </p>
 
           {myArtistProfile && (
@@ -1235,8 +1235,7 @@ export function BuyerWorkspaceClient() {
                 className="mt-1 h-10 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-sm"
               />
               <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
-                BR01-1: At least 8 characters with uppercase, lowercase, and a
-                number.
+                At least 8 characters with uppercase, lowercase, and a number.
               </p>
             </div>
             <button

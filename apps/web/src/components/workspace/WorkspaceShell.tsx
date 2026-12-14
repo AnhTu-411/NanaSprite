@@ -41,6 +41,7 @@ export function WorkspaceShell<T extends string>({
   const { role, currentUser, switchDemoRole } = useAppStore();
 
   const hasAccess = allowedRoles.includes(role);
+  const fmtRole = (r: UserRole) => (r === "SuperAdmin" ? "Super Admin" : r);
 
   if (!hasAccess) {
     return (
@@ -53,11 +54,13 @@ export function WorkspaceShell<T extends string>({
           <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
             This workspace requires{" "}
             <strong className="text-[var(--ink-primary)]">
-              {allowedRoles.join(" or ")}
+              {allowedRoles.map(fmtRole).join(" or ")}
             </strong>{" "}
-            access. You are currently viewing as{" "}
+            access. You are currently signed in as{" "}
             <strong className="text-[var(--ink-primary)]">
-              {currentUser ? `${currentUser.fullName} (${role})` : "Guest"}
+              {currentUser
+                ? `${currentUser.fullName} (${fmtRole(role)})`
+                : "Guest"}
             </strong>
             .
           </p>
@@ -68,7 +71,7 @@ export function WorkspaceShell<T extends string>({
               className="ns-btn-primary inline-flex h-10 items-center gap-2 rounded-[var(--radius-sm)] px-4 text-sm font-semibold"
             >
               <ShieldCheck className="h-4 w-4" />
-              Switch to {recommendedRole} Demo
+              Switch to {fmtRole(recommendedRole)}
             </button>
             <Link
               href="/auth"

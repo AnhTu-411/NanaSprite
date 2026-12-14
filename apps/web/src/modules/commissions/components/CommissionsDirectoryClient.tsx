@@ -212,9 +212,8 @@ export function CommissionsDirectoryClient() {
       {submittedCount > 0 && (
         <div className="mt-6 rounded-[var(--radius-sm)] border border-[var(--success)]/40 bg-[var(--success-tint)] p-4 text-sm text-[var(--success)]">
           You submitted {submittedCount} new commission request
-          {submittedCount > 1 ? "s" : ""}. Full milestone progress tracking and
-          demo approval workspaces will unlock in Phase 3 (`/account` &amp;
-          `/studio`).
+          {submittedCount > 1 ? "s" : ""}. Track milestone updates, approve WIP
+          demos, and settle payments anytime in your Account workspace.
         </div>
       )}
 
@@ -234,7 +233,7 @@ export function CommissionsDirectoryClient() {
                 </h2>
                 <p className="text-xs text-[var(--ink-muted)]">
                   Standard 40% escrow deposit applies only after the studio
-                  accepts your brief (BR13-1).
+                  accepts your brief.
                 </p>
               </div>
               <button

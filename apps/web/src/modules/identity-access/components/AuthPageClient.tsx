@@ -28,7 +28,7 @@ export function AuthPageClient() {
     if (mode === "register") {
       if (!PASSWORD_RULE.test(password)) {
         setError(
-          "BR01-1: Password must be at least 8 characters with uppercase, lowercase, and a number.",
+          "Password must be at least 8 characters with uppercase, lowercase, and a number.",
         );
         return;
       }
@@ -52,7 +52,7 @@ export function AuthPageClient() {
       pushToast({
         tone: "info",
         title: "Password reset OTP sent",
-        detail: `Check ${email} — code expires in 15 minutes (BR01-2).`,
+        detail: `Check ${email} — verification code expires in 15 minutes.`,
       });
       setMode("login");
       return;
@@ -70,7 +70,7 @@ export function AuthPageClient() {
     await switchDemoRole(targetRole);
     pushToast({
       tone: "success",
-      title: `Signed in as ${targetRole}`,
+      title: `Signed in as ${targetRole === "SuperAdmin" ? "Super Admin" : targetRole}`,
     });
     router.push("/");
   }
@@ -187,8 +187,8 @@ export function AuthPageClient() {
                 />
                 {mode === "register" && (
                   <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
-                    BR01-1: Minimum 8 characters including uppercase, lowercase,
-                    and a number.
+                    Minimum 8 characters including uppercase, lowercase, and a
+                    number.
                   </p>
                 )}
               </div>
@@ -243,7 +243,7 @@ export function AuthPageClient() {
                 <strong className="text-[var(--ink-primary)]">
                   {currentUser.fullName}
                 </strong>{" "}
-                ({role})
+                ({role === "SuperAdmin" ? "Super Admin" : role})
               </span>
               <button
                 type="button"

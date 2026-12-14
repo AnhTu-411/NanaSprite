@@ -184,23 +184,23 @@ export class MockRestRepository implements MarketplaceRepository {
     if (patch.username !== undefined) {
       const cleaned = patch.username.trim().toLowerCase();
       if (cleaned.length < 3) {
-        throw new Error("BR03-1: Username must be at least 3 characters.");
+        throw new Error("Username must be at least 3 characters.");
       }
       const taken = this.state.users.some(
         (u) => u.userId !== userId && u.username.toLowerCase() === cleaned,
       );
       if (taken) {
-        throw new Error("BR03-1: Username is already taken.");
+        throw new Error("Username is already taken.");
       }
       user.username = cleaned;
     }
 
     const imageRule = /\.(png|jpe?g|webp)(\?.*)?$/i;
     if (patch.avatarUrl && !patch.avatarUrl.startsWith("/") && !imageRule.test(patch.avatarUrl)) {
-      throw new Error("BR03-1: Avatar must be a valid JPG, PNG, or WebP image URL.");
+      throw new Error("Avatar must be a valid JPG, PNG, or WebP image URL.");
     }
     if (patch.bannerUrl && !patch.bannerUrl.startsWith("/") && !imageRule.test(patch.bannerUrl)) {
-      throw new Error("BR03-1: Banner must be a valid JPG, PNG, or WebP image URL.");
+      throw new Error("Banner must be a valid JPG, PNG, or WebP image URL.");
     }
 
     if (patch.fullName !== undefined && patch.fullName.trim().length >= 2) {
@@ -232,7 +232,7 @@ export class MockRestRepository implements MarketplaceRepository {
     }
     if (!PASSWORD_RULE.test(newPassword)) {
       throw new Error(
-        "BR01-1: New password must be at least 8 characters with uppercase, lowercase, and a number.",
+        "New password must be at least 8 characters with uppercase, lowercase, and a number.",
       );
     }
     if (currentPassword === newPassword) {
@@ -258,23 +258,23 @@ export class MockRestRepository implements MarketplaceRepository {
 
     if (!dto.portfolioUrl.trim() || !dto.payoutInfo.trim() || dto.studioName.trim().length < 2) {
       throw new Error(
-        "BR04-1: Studio name, portfolio URL, and payout details are required.",
+        "Studio name, portfolio URL, and payout details are required.",
       );
     }
     if (!/^https?:\/\/.+\..+/i.test(dto.portfolioUrl.trim())) {
       throw new Error(
-        "BR04-1: Portfolio URL must start with http:// or https:// and include a valid domain.",
+        "Portfolio URL must start with http:// or https:// and include a valid domain.",
       );
     }
 
     const existing = this.state.artistProfiles.find((p) => p.artistId === userId);
     if (existing) {
       if (existing.verificationStatus === "Approved") {
-        throw new Error("BR04-1: Your account is already a verified Artist.");
+        throw new Error("Your account is already a verified Artist.");
       }
       if (existing.verificationStatus === "Pending") {
         throw new Error(
-          "BR04-2: You already have an Artist application pending Admin review.",
+          "You already have an Artist application pending Admin review.",
         );
       }
       // Resubmit after rejection
@@ -326,7 +326,7 @@ export class MockRestRepository implements MarketplaceRepository {
     if (!profile) throw new Error("Artist application not found.");
     if (decision === "Rejected" && (!reason || reason.trim().length < 5)) {
       throw new Error(
-        "BR31-2: Rejection reason (at least 5 characters) is required.",
+        "Rejection reason (at least 5 characters) is required.",
       );
     }
 
@@ -371,7 +371,7 @@ export class MockRestRepository implements MarketplaceRepository {
       (target.role === "Admin" || target.role === "SuperAdmin")
     ) {
       throw new Error(
-        "BR31-1: Admins cannot modify Admin or SuperAdmin accounts.",
+        "Admins cannot modify Admin or SuperAdmin accounts.",
       );
     }
 
@@ -387,7 +387,7 @@ export class MockRestRepository implements MarketplaceRepository {
       );
       if (otherActiveSuperAdmins.length === 0) {
         throw new Error(
-          "BR32-1: At least one active SuperAdmin account must remain on the platform.",
+          "At least one active SuperAdmin account must remain on the platform.",
         );
       }
     }
@@ -416,7 +416,15 @@ export class MockRestRepository implements MarketplaceRepository {
   ): Promise<User> {
     const actor = this.state.users.find((u) => u.userId === actorId);
     if (!actor || actor.role !== "SuperAdmin") {
-      throw new Error("BR32-1: Only a SuperAdmin can create admin staff accounts.");
+      throw new Error("Only the Super Admin can create Admin staff accounts.");
+    }
+    if (
+      dto.role === "SuperAdmin" &&
+      this.state.users.some((u) => u.role === "SuperAdmin")
+    ) {
+      throw new Error(
+        "Only one Super Admin account is permitted on the platform.",
+      );
     }
     const email = dto.email.trim().toLowerCase();
     const username = dto.username.trim().toLowerCase();
@@ -462,9 +470,20 @@ export class MockRestRepository implements MarketplaceRepository {
     const actor = this.state.users.find((u) => u.userId === actorId);
     const target = this.state.users.find((u) => u.userId === targetUserId);
     if (!actor || actor.role !== "SuperAdmin") {
-      throw new Error("BR32-1: Only a SuperAdmin can change user roles.");
+      throw new Error("Only the Super Admin can change user roles.");
     }
     if (!target) throw new Error("User not found.");
+
+    if (
+      nextRole === "SuperAdmin" &&
+      this.state.users.some(
+        (u) => u.userId !== targetUserId && u.role === "SuperAdmin",
+      )
+    ) {
+      throw new Error(
+        "Only one Super Admin account is permitted on the platform.",
+      );
+    }
 
     if (target.role === "SuperAdmin" && nextRole !== "SuperAdmin") {
       const otherActiveSuperAdmins = this.state.users.filter(
@@ -475,7 +494,7 @@ export class MockRestRepository implements MarketplaceRepository {
       );
       if (otherActiveSuperAdmins.length === 0) {
         throw new Error(
-          "BR32-1: Cannot demote the last active SuperAdmin account.",
+          "Cannot demote the last active SuperAdmin account.",
         );
       }
     }
@@ -695,7 +714,7 @@ export class MockRestRepository implements MarketplaceRepository {
     const asset = this.state.assets.find((a) => a.assetId === assetId);
     if (!asset) throw new Error("Asset not found.");
     if (asset.artistId !== artistId) {
-      throw new Error("BR06-1: You can only edit your own assets.");
+      throw new Error("You can only edit your own assets.");
     }
 
     if (patch.title !== undefined && patch.title.trim().length >= 3) {
@@ -723,7 +742,7 @@ export class MockRestRepository implements MarketplaceRepository {
     if (patch.saleStatus !== undefined) {
       if (patch.saleStatus === "OnSale" && asset.approvalStatus !== "Approved") {
         throw new Error(
-          "BR05-2: Only Admin-approved assets can be set to OnSale.",
+          "Only Admin-approved assets can be set to OnSale.",
         );
       }
       // BR06-2: Setting Hidden/Discontinued preserves existing Buyer library records untouched
@@ -748,23 +767,23 @@ export class MockRestRepository implements MarketplaceRepository {
     const asset = this.state.assets.find((a) => a.assetId === assetId);
     if (!asset) throw new Error("Asset not found.");
     if (asset.artistId !== artistId) {
-      throw new Error("BR07-1: Only the owning artist can publish snapshots.");
+      throw new Error("Only the owning artist can publish snapshots.");
     }
 
     const verNum = dto.versionNumber.trim().replace(/^v/i, "");
     if (!/^\d+\.\d+\.\d+$/.test(verNum)) {
-      throw new Error("BR07-2: Version must follow semantic format (e.g. 1.3.0).");
+      throw new Error("Version must follow semantic format (e.g. 1.3.0).");
     }
 
     const existingVersions = this.state.assetVersions.filter(
       (v) => v.assetId === assetId,
     );
     if (existingVersions.some((v) => v.versionNumber === verNum)) {
-      throw new Error(`BR07-2: Snapshot version v${verNum} already exists.`);
+      throw new Error(`Snapshot version v${verNum} already exists.`);
     }
     if (compareSemver(verNum, asset.latestVersion) <= 0) {
       throw new Error(
-        `BR07-2: New snapshot v${verNum} must be strictly greater than current v${asset.latestVersion}.`,
+        `New snapshot v${verNum} must be strictly greater than current v${asset.latestVersion}.`,
       );
     }
 
@@ -807,14 +826,14 @@ export class MockRestRepository implements MarketplaceRepository {
     );
     if (!ver) throw new Error("Snapshot version not found.");
     if (ver.isDefault) {
-      throw new Error("BR07-1: Cannot delete the active default snapshot.");
+      throw new Error("Cannot delete the active default snapshot.");
     }
     const hasOwners =
       asset.salesCount > 0 ||
       this.state.libraryAssets.some((l) => l.assetId === assetId);
     if (hasOwners) {
       throw new Error(
-        "BR07-1: Published snapshots for purchased assets are immutable and cannot be physically deleted.",
+        "Published snapshots for purchased assets are immutable and cannot be physically deleted.",
       );
     }
     this.state.assetVersions = this.state.assetVersions.filter(
@@ -833,7 +852,7 @@ export class MockRestRepository implements MarketplaceRepository {
     if (!asset) throw new Error("Asset not found.");
     if (decision === "Rejected" && (!reason || reason.trim().length < 5)) {
       throw new Error(
-        "BR08-2: A clear rejection reason (5+ characters) is mandatory.",
+        "A clear rejection reason (5+ characters) is mandatory.",
       );
     }
 
@@ -896,7 +915,7 @@ export class MockRestRepository implements MarketplaceRepository {
       (l) => l.userId === userId && l.assetId === assetId,
     );
     if (!item) {
-      throw new Error("BR09-1: You do not own this asset in your library.");
+      throw new Error("You do not own this asset in your library.");
     }
     item.downloadCount += 1;
     item.lastDownloadedVersion = versionNumber;
@@ -925,7 +944,7 @@ export class MockRestRepository implements MarketplaceRepository {
     dto: CreateCommissionDto,
   ): Promise<Commission> {
     if (buyerId === dto.artistId) {
-      throw new Error("BR12-1: Cannot commission yourself.");
+      throw new Error("Cannot commission yourself.");
     }
     const artistProfile = this.state.artistProfiles.find(
       (p) => p.artistId === dto.artistId,
@@ -936,7 +955,7 @@ export class MockRestRepository implements MarketplaceRepository {
       !artistProfile.isAcceptingCommissions
     ) {
       throw new Error(
-        "BR12-1: This artist is either not verified or not currently accepting commissions.",
+        "This artist is either not verified or not currently accepting commissions.",
       );
     }
     const now = new Date().toISOString();
@@ -1001,7 +1020,7 @@ export class MockRestRepository implements MarketplaceRepository {
     const now = new Date().toISOString();
     if (decision === "Reject") {
       if (!payload.rejectReason || payload.rejectReason.trim().length < 5) {
-        throw new Error("BR13-2: Provide a rejection reason (5+ characters).");
+        throw new Error("Provide a rejection reason (5+ characters).");
       }
       com.progressStatus = "Rejected";
       com.rejectReason = payload.rejectReason.trim();
@@ -1051,7 +1070,7 @@ export class MockRestRepository implements MarketplaceRepository {
       throw new Error("Commission not found or unauthorized.");
     }
     if (com.progressStatus !== "AwaitingDeposit") {
-      throw new Error("BR13-1: Commission is not awaiting escrow deposit.");
+      throw new Error("Commission is not awaiting escrow deposit.");
     }
 
     const now = new Date().toISOString();
@@ -1122,7 +1141,7 @@ export class MockRestRepository implements MarketplaceRepository {
     }
     if (com.progressStatus !== "InProgress" && com.progressStatus !== "DemoSubmitted") {
       throw new Error(
-        "BR13-1: Escrow deposit must be completed before uploading WIP demos.",
+        "Escrow deposit must be completed before uploading WIP demos.",
       );
     }
 
@@ -1161,7 +1180,7 @@ export class MockRestRepository implements MarketplaceRepository {
     ).length;
     if (usedRevisions >= com.revisionLimit) {
       throw new Error(
-        `BR14-1: Revision limit reached (${usedRevisions}/${com.revisionLimit} rounds used).`,
+        `Revision limit reached (${usedRevisions}/${com.revisionLimit} rounds used).`,
       );
     }
     if (feedback.trim().length < 5) {
@@ -1608,17 +1627,17 @@ export class MockRestRepository implements MarketplaceRepository {
       (p) => p.artistId === artistId,
     );
     if (!profile || profile.verificationStatus !== "Approved") {
-      throw new Error("BR18-1: Only verified artists can request payouts.");
+      throw new Error("Only verified artists can request payouts.");
     }
     const minUsd = this.getMinWithdrawalUsd();
     if (dto.amount < minUsd) {
       throw new Error(
-        `BR18-2: Minimum withdrawal amount is $${minUsd.toFixed(2)}.`,
+        `Minimum withdrawal amount is $${minUsd.toFixed(2)}.`,
       );
     }
     if (dto.amount > profile.revenue) {
       throw new Error(
-        `BR18-2: Requested amount ($${dto.amount.toFixed(2)}) exceeds available balance ($${profile.revenue.toFixed(2)}).`,
+        `Requested amount ($${dto.amount.toFixed(2)}) exceeds available balance ($${profile.revenue.toFixed(2)}).`,
       );
     }
 
@@ -1667,7 +1686,7 @@ export class MockRestRepository implements MarketplaceRepository {
       );
       if (hasFrozenFlagged) {
         throw new Error(
-          "BR19-1: Cannot disburse payout while artist has flagged or frozen suspicious transactions.",
+          "Cannot disburse payout while artist has flagged or frozen suspicious transactions.",
         );
       }
       if (profile) {
@@ -1758,7 +1777,7 @@ export class MockRestRepository implements MarketplaceRepository {
       throw new Error("Only Purchase or Commission transactions can be refunded.");
     }
     if (reason.trim().length < 5) {
-      throw new Error("BR23-2: A clear refund reason is required.");
+      throw new Error("A clear refund reason is required.");
     }
 
     const now = new Date().toISOString();
@@ -1816,7 +1835,7 @@ export class MockRestRepository implements MarketplaceRepository {
   async createVoucher(adminId: string, dto: CreateVoucherDto): Promise<Voucher> {
     const code = dto.code.trim().toUpperCase();
     if (this.state.vouchers.some((v) => v.code.toUpperCase() === code)) {
-      throw new Error("BR20-1: Voucher code already exists.");
+      throw new Error("Voucher code already exists.");
     }
     const voucher: Voucher = {
       voucherId: `vch_${Date.now().toString(36)}`,
@@ -1869,7 +1888,7 @@ export class MockRestRepository implements MarketplaceRepository {
     if (!v) throw new Error("Voucher not found.");
     if (v.usedCount > 0) {
       throw new Error(
-        `BR20-2: Voucher ${v.code} has been redeemed ${v.usedCount} time(s) and cannot be deleted — disable it instead.`,
+        `Voucher ${v.code} has been redeemed ${v.usedCount} time(s) and cannot be deleted — disable it instead.`,
       );
     }
     this.state.vouchers = this.state.vouchers.filter(
@@ -1916,7 +1935,7 @@ export class MockRestRepository implements MarketplaceRepository {
     const asset = this.state.assets.find((a) => a.assetId === rev.assetId);
     if (!asset || asset.artistId !== artistId) {
       throw new Error(
-        "BR27-1: Artists can only reply to reviews on their own assets.",
+        "Artists can only reply to reviews on their own assets.",
       );
     }
     if (content.trim().length < 3) {
@@ -1949,7 +1968,7 @@ export class MockRestRepository implements MarketplaceRepository {
     if (!rev || !rev.reply) throw new Error("Review reply not found.");
     const asset = this.state.assets.find((a) => a.assetId === rev.assetId);
     if (!asset || asset.artistId !== artistId) {
-      throw new Error("BR27-1: Only the owning artist can pin replies.");
+      throw new Error("Only the owning artist can pin replies.");
     }
     rev.reply.isPinned = !rev.reply.isPinned;
     rev.reply.updatedAt = new Date().toISOString();
@@ -2071,7 +2090,7 @@ export class MockRestRepository implements MarketplaceRepository {
         (c) => c.slug === slug || c.name.toLowerCase() === name.toLowerCase(),
       )
     ) {
-      throw new Error("BR33-1: A category with this name or slug already exists.");
+      throw new Error("A category with this name or slug already exists.");
     }
 
     const cat: Category = {
@@ -2103,7 +2122,7 @@ export class MockRestRepository implements MarketplaceRepository {
     ).length;
     if (activeAssetCount > 0) {
       throw new Error(
-        `BR33-2: Cannot delete category "${cat.name}" because ${activeAssetCount} asset(s) still belong to it.`,
+        `Cannot delete category "${cat.name}" because ${activeAssetCount} asset(s) still belong to it.`,
       );
     }
     const childCount = this.state.categories.filter(
@@ -2111,7 +2130,7 @@ export class MockRestRepository implements MarketplaceRepository {
     ).length;
     if (childCount > 0) {
       throw new Error(
-        `BR33-2: Cannot delete category "${cat.name}" while it has sub-categories.`,
+        `Cannot delete category "${cat.name}" while it has sub-categories.`,
       );
     }
 
@@ -2139,7 +2158,7 @@ export class MockRestRepository implements MarketplaceRepository {
       throw new Error("Tag name must be at least 2 characters.");
     }
     if (this.state.tags.some((t) => t.slug === slug)) {
-      throw new Error(`BR33-1: Tag #${slug} already exists.`);
+      throw new Error(`Tag #${slug} already exists.`);
     }
     const tag: Tag = {
       tagId: `tag_${slug.replace(/-/g, "_")}`,
@@ -2195,13 +2214,13 @@ export class MockRestRepository implements MarketplaceRepository {
         .filter(Boolean);
       if (list.length === 0) {
         throw new Error(
-          "BR34-2: At least one payment gateway (Stripe or PayPal) must remain active.",
+          "At least one payment gateway (Stripe or PayPal) must remain active.",
         );
       }
     } else if (configKey === "platform_fee_percent") {
       const num = Number(trimmed);
       if (!Number.isFinite(num) || num < 0 || num > 50) {
-        throw new Error("BR34-1: Platform fee must be between 0% and 50%.");
+        throw new Error("Platform fee must be between 0% and 50%.");
       }
     } else if (configKey === "min_withdrawal_usd") {
       const num = Number(trimmed);
@@ -2220,7 +2239,7 @@ export class MockRestRepository implements MarketplaceRepository {
       "UPDATE_SYSTEM_CONFIG",
       "SYSTEM_CONFIG",
       configKey,
-      `Updated ${configKey}: "${prev}" -> "${trimmed}" (non-retroactive per BR34-1)`,
+      `Updated ${configKey}: "${prev}" -> "${trimmed}"`,
     );
     this.persist();
     return { ...cfg };
